@@ -42,18 +42,22 @@ automation:
         Python generators and C++ interval computations supply certificate
         data. Lean checks the radial candidates in blocks, proves their sums
         compose, and verifies the final rational comparisons with norm_num.
-        The finite estimates imply the geometric bound.
+        The completion estimate uses 60 intervals on a line and one-sided
+        secant bounds to cover the parameter triangle. Lean recomputes the
+        23,728 point cells and 57,856 directional derivative cells.
 fidelity:
   divergences: >-
     The source includes nonempty interior in its definition of convex body.
     The Lean theorem states that hypothesis explicitly alongside Mathlib's
     ConvexBody. The coefficient, strict inequality and range of widths agree.
+    The proof uses cancellation of the three opposite-edge corrections and a
+    diagonal certificate to discharge the large-radius completion estimate.
 review:
   status: self-assessed
   notes: >-
     Complete-theorem CI run 43975908193 built and audited the original proof.
-    On 2026-11-29 the revised proof compiled locally and passed an axiom audit
-    of 99,663 project declarations. NanoDa and leanchecker independently replayed
+    On 2026-11-29 the radial revision with the original projective certificate
+    compiled locally and passed an axiom audit of 99,663 project declarations. NanoDa and leanchecker independently replayed
     all eight revised radial rows.
     The repository reports no independent peer review.
 alignment:

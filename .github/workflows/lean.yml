@@ -44,6 +44,7 @@ jobs:
         run: lake env lean AxiomAudit.lean
       - name: Verify generated candidates match the manuscript inputs
         run: |
+          python3 lean/scripts/generate_diagonal.py --check
           python3 lean/scripts/generate_radial.py --check
           python3 lean/scripts/generate_projective_cover.py --check
           python3 lean/scripts/generate_centered_first.py --check

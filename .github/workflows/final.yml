@@ -2,23 +2,12 @@ name: Complete unconditional Lean theorem
 
 on:
   push:
-    branches: [lean-4.35-formalization]
+    branches: [palomar-submission, lean-4.35-formalization]
     paths:
+      - 'lean/**'
       - '.github/workflows/final.yml'
   workflow_dispatch:
     inputs:
-      projective_run:
-        description: Projective certificate run with all 64 kernel shards successful
-        required: true
-        default: '43884585133'
-      sign_run:
-        description: Successful complete hull-sign run
-        required: true
-        default: '43923248067'
-      secant_run:
-        description: Successful complete hull-secant run
-        required: true
-        default: '43924066736'
       palomar_replay:
         description: Replay the assembled proof with sandboxed Palomar Comparator
         type: boolean
@@ -32,44 +21,61 @@ permissions:
   contents: read
   actions: read
 
+env:
+  LEAN_NUM_THREADS: '2'
+  LAKE_CACHE_DIR: ${{ github.workspace }}/lean/.lake/artifact-cache
+  LAKE_ARTIFACT_CACHE: 'true'
+  LAKE_RESTORE_ARTIFACTS: 'true'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
+
 jobs:
-  final:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ${{ inputs.palomar_replay && inputs.palomar_runner || 'ubuntu-latest' }}
-    timeout-minutes: ${{ inputs.palomar_replay && 360 || 90 }}
-    env:
-      LEAN_NUM_THREADS: '2'
-      LAKE_CACHE_DIR: ${{ github.workspace }}/lean/.lake/artifact-cache
-      LAKE_ARTIFACT_CACHE: 'true'
-      LAKE_RESTORE_ARTIFACTS: 'true'
-      GH_TOKEN: ${{ github.token }}
-      PROJECTIVE_RUN: ${{ inputs.projective_run }}
-      SIGN_RUN: ${{ inputs.sign_run }}
-      SECANT_RUN: ${{ inputs.secant_run }}
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - name: Require all kernel certificates to have passed
-        run: |
-          python3 - <<'PY'
-          import json, os, subprocess
-          projective = json.loads(subprocess.check_output([
-              'gh','run','view',os.environ['PROJECTIVE_RUN'],'--json','jobs']))
-          kernels = [job for job in projective['jobs'] if job['name'].startswith('kernel (')]
-          expected = {f'kernel ({i:02d})' for i in range(64)}
-          if len(kernels) != 64 or {job['name'] for job in kernels} != expected:
-              raise SystemExit('Projective run must contain exactly the 64 expected kernel shards')
-          if any(job['status'] != 'completed' or job['conclusion'] != 'success' for job in kernels):
-              raise SystemExit('Every projective kernel shard must have succeeded')
-          # This job recompiles the entire analytic suite and audits the final
-          # theorem, so it need not wait for the older standalone assembly job.
-          for name in ['SIGN_RUN', 'SECANT_RUN']:
-              run = os.environ[name]
-              result = json.loads(subprocess.check_output(['gh','run','view',run,'--json','status,conclusion']))
-              if result != {'status':'completed','conclusion':'success'}:
-                  raise SystemExit(f'{name}: certificate run {run} has not succeeded: {result}')
-          PY
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          lake-package-directory: lean
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - name: Get arithmetic dependencies
+        working-directory: lean
+        run: lake exe cache get Mathlib.Data.Rat.Init Mathlib.Data.Int.Notation
+      - name: Check the quadratures and clipped-hull strips
+        run: python3 lean/scripts/assemble_final.py --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: diagonal-shard-${{ matrix.shard }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            lean/.lake/build/lib/lean/BlaschkeLebesgue/Certificates/Generated/DiagonalKernel/*
+            lean/.lake/build/lib/lean/BlaschkeLebesgue/Certificates/Generated/DiagonalBuckets/*
+            lean/.lake/build/lib/lean/BlaschkeLebesgue/Certificates/Generated/ClippedHullKernel/*
+            lean/.lake/build/ir/BlaschkeLebesgue/Certificates/Generated/DiagonalKernel/*
+            lean/.lake/build/ir/BlaschkeLebesgue/Certificates/Generated/DiagonalBuckets/*
+            lean/.lake/build/ir/BlaschkeLebesgue/Certificates/Generated/ClippedHullKernel/*
+
+  final:
+    needs: kernel
+    runs-on: ${{ inputs.palomar_replay && inputs.palomar_runner || 'ubuntu-latest' }}
+    timeout-minutes: ${{ inputs.palomar_replay && 360 || 90 }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
         with:
           lake-package-directory: lean
@@ -79,33 +85,23 @@ jobs:
           lint: 'false'
           use-mathlib-cache: 'true'
           use-github-cache: 'true'
-      - name: Download checked modules
+      - name: Restore this revision's checked certificates
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "$PROJECTIVE_RUN" -p 'projective-*' -D .final-artifacts/projective
-          gh run download "$SIGN_RUN" -p 'clipped-hull-strip-*' -D .final-artifacts/signs
-          gh run download "$SECANT_RUN" -p 'clipped-hull-secants-strip-*' -D .final-artifacts/secants
-      - name: Restore checked artifacts without replacing shared cache inodes
-        run: |
-          python3 lean/scripts/projective_ci.py unpack .final-artifacts/projective/*/shard-*.tar.gz
-          python3 lean/scripts/restore_hull_artifacts.py .final-artifacts/signs/* .final-artifacts/secants/*
-      - name: Check generated assembly sources
-        run: |
-          python3 lean/scripts/generate_projective_suite.py --check
-          python3 lean/scripts/generate_clipped_hull_signs.py --check
-          python3 lean/scripts/generate_clipped_hull_secants.py --check
-          python3 lean/scripts/generate_hull_assembly.py --check
-      - name: Compile the unconditional theorem and audit all axioms
-        run: python3 lean/scripts/assemble_final.py
-      - name: Build the Palomar entry points against the checked certificates
-        working-directory: lean
-        run: lake build Challenge Solution
+          gh run download "$GITHUB_RUN_ID" --pattern 'diagonal-shard-*' --dir .final-artifacts
+          python3 lean/scripts/restore_hull_artifacts.py .final-artifacts/diagonal-shard-*
+      - name: Reproduce the quadrature proposals
+        run: python3 lean/scripts/generate_diagonal.py --check
+      - name: Compile the unconditional theorem and audit every project axiom
+        run: python3 lean/scripts/assemble_final.py --restored
       - name: Preserve the checked final library
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: unconditional-lean-library
           path: lean/.lake/build
           include-hidden-files: true
-          retention-days: 14
+          retention-days: 7
       - name: Set up bubblewrap on the GitHub-hosted runner
         if: inputs.palomar_replay && runner.environment == 'github-hosted'
         run: |

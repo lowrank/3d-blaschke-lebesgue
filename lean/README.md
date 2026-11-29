@@ -1,7 +1,8 @@
 # Lean 4.35 formalization
 
-**Status: complete. The full unconditional theorem compiled locally and passed
-the complete-theorem CI build and axiom audit in Lean 4.35.0.**
+The original unconditional proof passed the complete-theorem CI build and axiom
+audit in Lean 4.35.0. The current source uses a shorter interval certificate for
+the same theorem.
 
 Source: `volume_bound_04144.tex` at upstream commit
 `8e57642c283f232ae9a782ad86408bfb7182dfb0`. The target is the strict bound
@@ -18,7 +19,7 @@ there are no `sorry`, custom axioms, native-evaluation axioms, or unproved
 geometric interfaces in its transitive proof. The
 [complete-theorem CI run](https://github.com/lowrank/3d-blaschke-lebesgue/actions/runs/43975908193)
 passed the same build and audit at commit
-`cdbd1d1a64f6a34ca5487e74a32fa8dac196949c`. The revised radial proofs compiled
+`cdbd1d1a64f6a34ca5487e74a32fa8dac196949c`. The radial revision of the original certificate compiled
 on 2026-11-29, and the local axiom audit passed for 99,663 project declarations.
 
 ```lean
@@ -30,6 +31,36 @@ theorem constantWidth_volume_gt (K : ConvexBody Space)
 
 Here `Space = EuclideanSpace ℝ (Fin 3)`, `bodyVolume` is actual Lebesgue volume,
 and `HasConstantWidth` uses the support function on every unit direction.
+
+## Shorter completion certificate
+
+The three pairs of opposite edges share a total deficit `A`. If their
+individual edge budgets are `a₁, a₂, a₃`, then their sum is `A`.
+Consequently the linear corrections proportional to `aᵢ − A/3` cancel
+when the three completion integrals are added. Each of the 512 radius
+intervals checks the resulting lower bound against the required volume
+`259/625`. [Volume assembly](BlaschkeLebesgue/Certificates/CompletionBudgetSoundness.lean)
+
+For one pair with parameters `a,b`, the integral is evaluated on the line
+`a = max(0, 763/10000 − b)`. Sixty intervals in `b` cover that line.
+Directional secant bounds on 41 rectangles extend the estimate horizontally.
+Sixteen shared derivative boxes control the error between sampled line
+points. The analytic proof covers the entire closed parameter triangle,
+including both sides of the line and the endpoints.
+[Line bound](BlaschkeLebesgue/Certificates/DiagonalLine.lean) ·
+[Extension to the triangle](BlaschkeLebesgue/Certificates/DiagonalCompletion.lean)
+
+| Projective quadrature | Original affine certificate | Diagonal certificate |
+| --- | ---: | ---: |
+| Point cells | 568,064 | 23,728 |
+| Directional derivative cells | 3,243,136 | 57,856 |
+| Total | 3,811,200 | 81,584 |
+
+Every parameter, quadrature row and rational acceptance inequality has a Lean
+kernel proof. The original manuscript certificate remains available in
+`Generated/ProjectiveSuite.lean`. Run `python3 scripts/generate_diagonal.py --check`
+from the Lean project to reproduce the subdivisions, integer proposals and
+corresponding Lean sources.
 
 ## Palomar
 
@@ -72,10 +103,10 @@ Use the optional `palomar_runner` input to select a larger x64 Linux runner by
 label. A self-hosted runner needs a working bubblewrap installation.
 
 On 2026-11-29 the independently compiled challenge produced the same export as
-the Lake build. In a local VM with 9.5 GiB of RAM and swap disabled, sandboxed
-Comparator matched the revised theorem and its definitions, accepted its axiom
-dependencies and started the independent kernel replays. Lean also replayed
-`BlaschkeLebesgue.Final` against the assembled imports.
+the Lake build. For the radial revision with the original projective certificate
+(`4b4a380`), sandboxed Comparator matched the theorem and accepted its axiom
+dependencies. In a 9.5 GiB local VM, NanoDa reached 7,942 MiB RSS before an
+out-of-memory event. The VM terminated during the subsequent Lean replay.
 
 On the original proof export, a trace showed all four NanoDa workers reducing
 radial rows 0 through 3 at the point where memory ran out. A separate
@@ -134,6 +165,7 @@ From this directory:
 lake exe cache get
 lake build
 lake env lean AxiomAudit.lean
+python3 scripts/generate_diagonal.py --check
 python3 scripts/generate_radial.py --check
 python3 scripts/generate_projective_cover.py --check
 python3 scripts/generate_centered_first.py --check
@@ -1598,27 +1630,24 @@ suites. The suites are separate to allow incremental certificate compilation.
 
 ## Reproducing the complete theorem
 
-From the repository root, with all kernel modules built or restored:
+From the repository root:
 
 ```sh
 LEAN_NUM_THREADS=2 python3 lean/scripts/assemble_final.py
 ```
 
-The script checks all 584 projective and 64 hull kernel modules with
-`lake --no-build build`, compiles `BlaschkeLebesgue.Final`, and runs the full
-axiom audit. It refuses to recompute missing or stale kernel modules. For
-an existing checked build, the audit can also be run from `lean/` with:
+The script builds the certificate dependencies, independent Challenge and
+Solution, then runs the complete axiom audit. Its `--restored` option first asks
+Lake to verify that all transferred modules are current. To audit an existing
+checked build, run `lake env lean FinalAxiomAudit.lean` from `lean/`.
 
-```sh
-lake env lean FinalAxiomAudit.lean
-```
+The **Complete unconditional Lean theorem** workflow computes the 125
+quadratures, 32 hull-sign strips and 512 radius checks on 16 runners. The
+assembly job restores those modules from the same workflow run and builds
+the unconditional theorem. The public Palomar workflow separately rebuilds
+the submitted source and replays the selected theorem.
 
-The **Complete unconditional Lean theorem** workflow requires all 64 projective
-kernel shards and both complete hull runs to have succeeded. It downloads their
-checked modules, restores them into Lake's
-shared artifact cache using atomic replacement, compiles the complete theorem,
-and runs the same full axiom audit.
-[Run 43975908193](https://github.com/lowrank/3d-blaschke-lebesgue/actions/runs/43975908193)
+For the original affine proof, [Run 43975908193](https://github.com/lowrank/3d-blaschke-lebesgue/actions/runs/43975908193)
 passed on 2026-11-16, including the unconditional theorem and all 96,894 audited
 project declarations.
 

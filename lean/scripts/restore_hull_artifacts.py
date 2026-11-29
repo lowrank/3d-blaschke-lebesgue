@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restore downloaded hull build artifacts without truncating shared cache files."""
+"""Restore downloaded certificate build artifacts without truncating shared cache files."""
 import argparse
 import functools
 import json
@@ -51,9 +51,9 @@ def artifact_cache():
 def restore(source):
     cache = artifact_cache()
     count = 0
-    for kind in ['ClippedHullKernel', 'ClippedHullSecantKernel']:
+    for kind in ['ClippedHullKernel', 'ClippedHullSecantKernel', 'DiagonalKernel', 'DiagonalBuckets']:
         folder = source / 'lib/lean/BlaschkeLebesgue/Certificates/Generated' / kind
-        for trace in sorted(folder.glob('Strip*.trace')):
+        for trace in sorted(folder.glob('*.trace')):
             stem = trace.stem
             data = json.loads(trace.read_text())
             for name in output_names(data['outputs']):
@@ -72,8 +72,8 @@ def restore(source):
                         atomic_copy(path, ROOT / '.lake/build' / relative / path.name)
             count += 1
     if not count:
-        raise RuntimeError(f'No hull modules found in {source}')
-    print(f'Restored {count} checked hull modules from {source}', flush=True)
+        raise RuntimeError(f'No certificate modules found in {source}')
+    print(f'Restored {count} checked certificate modules from {source}', flush=True)
 
 
 if __name__ == '__main__':

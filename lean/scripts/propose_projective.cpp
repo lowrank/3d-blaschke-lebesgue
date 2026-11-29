@@ -48,7 +48,54 @@ std::array<I,2> gradient_row(I a, I b, int n, int i) {
 
 void print_interval(I x) { std::cout << '[' << x.l << ',' << x.h << ']'; }
 
+// Read rational rectangles and propose the rows for a single integration direction.
+// The Lean file independently checks both the parameters and every row.
+void propose_intervals() {
+  char kind;
+  int n;
+  i64 al, ah, bl, bh, denominator;
+  while (std::cin >> kind >> n >> al >> ah >> bl >> bh >> denominator) {
+    if ((kind != 'p' && kind != 'a' && kind != 'b') || n < 1 || n > 192 ||
+        denominator <= 0 || al < 0 || bl < 0 || al > ah || bl > bh ||
+        ah > denominator || bh > denominator)
+      throw std::runtime_error("invalid interval grid");
+    I a = I::span(I::rat(al, denominator), I::rat(ah, denominator));
+    I b = I::span(I::rat(bl, denominator), I::rat(bh, denominator));
+    std::cout << "{\"params\":[";
+    bool first = true;
+    if (kind == 'p') {
+      auto p = pars<I>(a, b);
+      for (I x : {p.ra, p.w, p.c, p.T}) {
+        if (!first) std::cout << ',';
+        first = false;
+        print_interval(x);
+      }
+    } else {
+      auto p = pars<J>(J::var(a, 0), J::var(b, 1));
+      int k = kind == 'a' ? 0 : 1;
+      for (auto x : {p.ra, p.w, p.c, p.T}) {
+        if (!first) std::cout << ',';
+        first = false;
+        std::cout << '[' << x.v.l << ',' << x.v.h << ',' << x.d[k].l << ','
+                  << x.d[k].h << ',' << x.dd[k].l << ',' << x.dd[k].h << ']';
+      }
+    }
+    std::cout << "],\"rows\":[";
+    for (int i = 0; i < n; ++i) {
+      if (i) std::cout << ',';
+      if (kind == 'p') std::cout << centered_row(a, b, n, i).l;
+      else print_interval(gradient_row(a, b, n, i)[kind == 'a' ? 0 : 1]);
+    }
+    std::cout << "]}\n";
+  }
+  if (!std::cin.eof()) throw std::runtime_error("invalid interval request");
+}
+
 int main(int argc, char** argv) { try {
+  if (argc == 2 && std::string(argv[1]) == "--intervals") {
+    propose_intervals();
+    return 0;
+  }
   if (argc != 2) throw std::runtime_error("expected a grid-choice file");
   std::ifstream choices(argv[1]);
   if (!choices) throw std::runtime_error("cannot open grid-choice file");

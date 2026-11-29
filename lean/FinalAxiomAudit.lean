@@ -24,8 +24,9 @@ run_cmd do
       ``BlaschkeLebesgue.constantWidth_volume_gt,
       ``BlaschkeLebesgue.Certificates.ClippedHull.all_edge_checks,
       ``BlaschkeLebesgue.Certificates.ClippedHull.all_baseline_checks,
-      ``BlaschkeLebesgue.Certificates.ClippedHull.all_secant_checks,
-      ``BlaschkeLebesgue.Certificates.ProjectiveSuite.completion_affine_lower] do
+      ``BlaschkeLebesgue.Certificates.CompletionBudget.all_bucket_checks,
+      ``BlaschkeLebesgue.Certificates.DiagonalCover.quadratures,
+      ``BlaschkeLebesgue.Certificates.DiagonalCover.pairLower] do
     unless env.contains name do
       throwError "Missing final endpoint {name}"
   logInfo m!"Final unconditional axiom audit passed for {checked} project declarations."
