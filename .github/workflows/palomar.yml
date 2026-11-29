@@ -1,5 +1,5 @@
 name: Full Palomar verification
-run-name: Palomar full verification of 4b4a380
+run-name: Palomar full verification of d74d716
 
 on:
   push:
@@ -16,9 +16,9 @@ jobs:
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@351a8fde2398f75215fc3e4ada37061d0ef4f151
     with:
       repository: lowrank/3d-blaschke-lebesgue
-      commit: 4b4a380c311bc2c68414d034118fb23e863333a8
+      commit: d74d716eeae21b183a2cefbca8060b2f464ebaeb
       pipeline_commit: 351a8fde2398f75215fc3e4ada37061d0ef4f151
-      request_id: blvolume0001
+      request_id: blvolume0002
       mode: full
       execution_profile: palomar-standard-v1
       options: >-
