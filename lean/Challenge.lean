@@ -8,13 +8,8 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-! # A lower volume bound for bodies of constant width
 
 The three-dimensional Blaschke–Lebesgue problem asks how small the volume of a convex body
-of unit width can be. Theorem 1.1 of the accompanying manuscript proves that every such body
-has volume strictly greater than 259/625 = 0.4144. The exact minimum remains open.
-
-The proof divides the unit-width case according to the radius of the smallest enclosing ball.
-For smaller radii it uses a radial estimate and bounds on spherical caps. For larger radii
-it uses four points where the body touches that ball to bound the volume of every
-constant-width completion. Dilation gives the cubic dependence on the width below.
+of unit width can be. Theorem 1.1 of the accompanying manuscript gives the strict lower bound
+259/625. Dilation gives the cubic dependence on the width in the statement below.
 -/
 
 public noncomputable section
