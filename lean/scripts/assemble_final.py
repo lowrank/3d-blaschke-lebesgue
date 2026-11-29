@@ -25,9 +25,8 @@ def certificate_shards():
         i = min(range(SHARDS), key=weights.__getitem__)
         shards[i].append(f"{GENERATED}.DiagonalKernel.{job.name}")
         weights[i] += job.size**2 * (3 if job.axis == "p" else 1)
-    for i in range(32):
-        for suite in ["ClippedHullKernel", "DiagonalBuckets"]:
-            shards[i % SHARDS].append(f"{GENERATED}.{suite}.Strip{i:02d}")
+    for i, shard in enumerate(shards):
+        shard.append(f"{GENERATED}.ShortHullKernel.Strip{i:02d}")
     return shards
 
 
@@ -43,6 +42,10 @@ def main():
             run("lake", "build", module)
         return
     if args.restored:
+        # The shard artifacts carry the expensive leaves. Build their small
+        # shared imports before asking Lake to verify every transferred trace.
+        run("lake", "build", "BlaschkeLebesgue.Certificates.DiagonalNumerics",
+            "BlaschkeLebesgue.Certificates.ShortHullComputation")
         run("lake", "--no-build", "build", *(module for shard in certificate_shards() for module in shard))
     run("lake", "build", "BlaschkeLebesgue", "Challenge", "Solution")
     run("lake", "env", "lean", "FinalAxiomAudit.lean")

@@ -57,8 +57,10 @@ review:
   notes: >-
     Complete-theorem CI run 43975908193 built and audited the original proof.
     On 2026-11-29 the radial revision with the original projective certificate
-    compiled locally and passed an axiom audit of 99,663 project declarations. NanoDa and leanchecker independently replayed
-    all eight revised radial rows.
+    compiled locally and passed an axiom audit of 99,663 project declarations.
+    NanoDa and leanchecker independently replayed all eight revised radial rows.
+    The first diagonal revision (d74d716) built locally from all 16 CI arithmetic
+    shards and passed the final axiom audit on 18,141 project declarations.
     The repository reports no independent peer review.
 alignment:
   namespace: BlaschkeLebesgue

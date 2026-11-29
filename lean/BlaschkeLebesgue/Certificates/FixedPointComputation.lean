@@ -52,18 +52,44 @@ def span (I J : Interval) : Interval := ⟨I.lo, J.hi⟩
 def neg (I : Interval) : Interval := ⟨-I.hi, -I.lo⟩
 def add (I J : Interval) : Interval := ⟨I.lo + J.lo, I.hi + J.hi⟩
 def sub (I J : Interval) : Interval := add I (neg J)
-def mul (p : ℕ) (I J : Interval) : Interval :=
+/-- Enclose all four endpoint products and round outward. -/
+def mulSpec (p : ℕ) (I J : Interval) : Interval :=
   ⟨floorDiv (min (min (I.lo * J.lo) (I.lo * J.hi)) (min (I.hi * J.lo) (I.hi * J.hi))) (scale p),
     ceilDiv (max (max (I.lo * J.lo) (I.lo * J.hi)) (max (I.hi * J.lo) (I.hi * J.hi))) (scale p)⟩
+
+/-- Convert endpoints from twice the precision with directed dyadic rounding. -/
+def scaled (p : ℕ) (l h : ℤ) : Interval := ⟨l >>> p, -((-h) >>> p)⟩
+
+/-- Choose the extremal corners from the signs of the two intervals. -/
+def mul (p : ℕ) (I J : Interval) : Interval :=
+  if I.lo == 0 && I.hi == 0 then ⟨0, 0⟩
+  else if J.lo == 0 && J.hi == 0 then ⟨0, 0⟩
+  else if I.hi < I.lo || J.hi < J.lo then mulSpec p I J
+  else if 0 ≤ I.lo then
+    if 0 ≤ J.lo then scaled p (I.lo * J.lo) (I.hi * J.hi)
+    else if J.hi ≤ 0 then scaled p (I.hi * J.lo) (I.lo * J.hi)
+    else scaled p (I.hi * J.lo) (I.hi * J.hi)
+  else if I.hi ≤ 0 then
+    if 0 ≤ J.lo then scaled p (I.lo * J.hi) (I.hi * J.lo)
+    else if J.hi ≤ 0 then scaled p (I.hi * J.hi) (I.lo * J.lo)
+    else scaled p (I.lo * J.hi) (I.lo * J.lo)
+  else if 0 ≤ J.lo then scaled p (I.lo * J.hi) (I.hi * J.hi)
+  else if J.hi ≤ 0 then scaled p (I.hi * J.lo) (I.lo * J.lo)
+  else scaled p (min (I.lo * J.hi) (I.hi * J.lo)) (max (I.lo * J.lo) (I.hi * J.hi))
 def inv (p : ℕ) (I : Interval) : Interval :=
   ⟨floorDiv ((scale p : ℤ) ^ 2) I.hi, ceilDiv ((scale p : ℤ) ^ 2) I.lo⟩
 def div (p : ℕ) (I J : Interval) : Interval := mul p I (inv p J)
 def sqrt (p : ℕ) (I : Interval) : Interval :=
   ⟨checkedSqrtFloor p (I.lo * scale p), checkedSqrtCeil p (I.hi * scale p)⟩
-def sq (p : ℕ) (I : Interval) : Interval :=
+def sqSpec (p : ℕ) (I : Interval) : Interval :=
   if 0 ≤ I.lo then mul p I I
   else if I.hi ≤ 0 then mul p (neg I) (neg I)
   else ⟨0, ceilDiv (max (I.lo * I.lo) (I.hi * I.hi)) (scale p)⟩
+def sq (p : ℕ) (I : Interval) : Interval :=
+  if I.hi < I.lo then sqSpec p I
+  else if 0 ≤ I.lo then scaled p (I.lo * I.lo) (I.hi * I.hi)
+  else if I.hi ≤ 0 then scaled p (I.hi * I.hi) (I.lo * I.lo)
+  else scaled p 0 (max (I.lo * I.lo) (I.hi * I.hi))
 def pos (I : Interval) : Interval := ⟨max 0 I.lo, max 0 I.hi⟩
 def hullzero (I : Interval) : Interval := ⟨min 0 I.lo, max 0 I.hi⟩
 def absMax (I : Interval) : ℤ := max (-I.lo) I.hi

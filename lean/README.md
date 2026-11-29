@@ -37,7 +37,7 @@ and `HasConstantWidth` uses the support function on every unit direction.
 The three pairs of opposite edges share a total deficit `A`. If their
 individual edge budgets are `a₁, a₂, a₃`, then their sum is `A`.
 Consequently the linear corrections proportional to `aᵢ − A/3` cancel
-when the three completion integrals are added. Each of the 512 radius
+when the three completion integrals are added. Each of the 225 radius
 intervals checks the resulting lower bound against the required volume
 `259/625`. [Volume assembly](BlaschkeLebesgue/Certificates/CompletionBudgetSoundness.lean)
 
@@ -52,15 +52,30 @@ including both sides of the line and the endpoints.
 
 | Projective quadrature | Original affine certificate | Diagonal certificate |
 | --- | ---: | ---: |
-| Point cells | 568,064 | 23,728 |
+| Point cells evaluated | 568,064 | 22,117 |
 | Directional derivative cells | 3,243,136 | 57,856 |
-| Total | 3,811,200 | 81,584 |
+| Total evaluated | 3,811,200 | 79,973 |
+
+The 60 point grids contain 23,728 squares. The integrand is nonnegative on
+every square, so 1,611 of them contribute the rigorous lower bound zero
+without any interval evaluation. The remaining 22,117 squares use the
+second-derivative estimate. The kernel checks at most eight point cells or
+sixteen gradient cells per arithmetic lemma. The sums are then assembled by
+exact integer addition. [Point quadrature](BlaschkeLebesgue/Certificates/CenteredPointIntegral.lean)
+
+For the clipped hull, 1,403 derivative rectangles and 225 radius intervals
+cover the full domain. The previous uniform subdivisions used 3,200 and 512.
+Each accepted tile supplies a derivative sign or a strict volume margin.
+Adjacent tiles meet at exact rational endpoints. The arctangent enclosures use
+series parameters 10 for the edge derivatives and 8 for the radii and the
+32 baseline derivatives. [Hull estimate](BlaschkeLebesgue/Certificates/ShortHull.lean)
 
 Every parameter, quadrature row and rational acceptance inequality has a Lean
 kernel proof. The original manuscript certificate remains available in
 `Generated/ProjectiveSuite.lean`. Run `python3 scripts/generate_diagonal.py --check`
 from the Lean project to reproduce the subdivisions, integer proposals and
-corresponding Lean sources.
+corresponding Lean sources. Run `python3 scripts/generate_short_hull.py --check`
+to reproduce the adaptive hull certificate.
 
 ## Palomar
 
@@ -1637,12 +1652,12 @@ LEAN_NUM_THREADS=2 python3 lean/scripts/assemble_final.py
 ```
 
 The script builds the certificate dependencies, independent Challenge and
-Solution, then runs the complete axiom audit. Its `--restored` option first asks
+Solution, then runs the complete axiom audit. Its `--restored` option builds the small shared imports, then asks
 Lake to verify that all transferred modules are current. To audit an existing
 checked build, run `lake env lean FinalAxiomAudit.lean` from `lean/`.
 
 The **Complete unconditional Lean theorem** workflow computes the 125
-quadratures, 32 hull-sign strips and 512 radius checks on 16 runners. The
+quadratures and the adaptive hull certificate on 16 runners. The
 assembly job restores those modules from the same workflow run and builds
 the unconditional theorem. The public Palomar workflow separately rebuilds
 the submitted source and replays the selected theorem.

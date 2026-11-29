@@ -20,25 +20,124 @@ def params : Params Interval := ⟨⟨3932261336423616, 3932261336423617⟩, ⟨
 
 theorem parameters_checked : paramsInterval 52 a b = some params := by decide +kernel
 
-def row (i : ℕ) : Option ℤ :=
-  ProjectivePointIntegral.sumRange 16 fun j ↦ CenteredProjective.cell 52 16 params i j
+def masks : Array ℕ := #[65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65528, 4096, 0]
 
-theorem row00 : row 0 = some 120565896528 := by decide +kernel
-theorem row01 : row 1 = some 355763456891 := by decide +kernel
-theorem row02 : row 2 = some 562447076642 := by decide +kernel
-theorem row03 : row 3 = some 725471907362 := by decide +kernel
-theorem row04 : row 4 = some 834632625638 := by decide +kernel
-theorem row05 : row 5 = some 885476298188 := by decide +kernel
-theorem row06 : row 6 = some 879291754465 := by decide +kernel
-theorem row07 : row 7 = some 822368684339 := by decide +kernel
-theorem row08 : row 8 = some 724824001353 := by decide +kernel
-theorem row09 : row 9 = some 599077074360 := by decide +kernel
-theorem row10 : row 10 = some 458358976350 := by decide +kernel
-theorem row11 : row 11 = some 315700643193 := by decide +kernel
-theorem row12 : row 12 = some 183658898792 := by decide +kernel
-theorem row13 : row 13 = some 63442256586 := by decide +kernel
-theorem row14 : row 14 = some 1639582448 := by decide +kernel
-theorem row15 : row 15 = some 0 := by decide +kernel
+def term (i j : ℕ) : Option ℤ := CenteredProjective.maskedCell 52 16 masks params i j
+
+def row (i : ℕ) : Option ℤ := ProjectivePointIntegral.sumRange 16 (term i)
+
+private theorem block00_00 : ProjectivePointIntegral.sumRange 8 (term 0) = some 60577605305 := by decide +kernel
+private theorem part00_08 : ProjectivePointIntegral.sumRange 8 (term 0) = some 60577605305 :=
+  block00_00
+private theorem block00_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 0 (8+j)) = some 59988291223 := by decide +kernel
+theorem row00 : row 0 = some 120565896528 :=
+  appendPointBlock (f := term 0) (n := 8) (k := 8) part00_08 block00_08
+
+private theorem block01_00 : ProjectivePointIntegral.sumRange 8 (term 1) = some 178965760359 := by decide +kernel
+private theorem part01_08 : ProjectivePointIntegral.sumRange 8 (term 1) = some 178965760359 :=
+  block01_00
+private theorem block01_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 1 (8+j)) = some 176797696532 := by decide +kernel
+theorem row01 : row 1 = some 355763456891 :=
+  appendPointBlock (f := term 1) (n := 8) (k := 8) part01_08 block01_08
+
+private theorem block02_00 : ProjectivePointIntegral.sumRange 8 (term 2) = some 284716018484 := by decide +kernel
+private theorem part02_08 : ProjectivePointIntegral.sumRange 8 (term 2) = some 284716018484 :=
+  block02_00
+private theorem block02_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 2 (8+j)) = some 277731058158 := by decide +kernel
+theorem row02 : row 2 = some 562447076642 :=
+  appendPointBlock (f := term 2) (n := 8) (k := 8) part02_08 block02_08
+
+private theorem block03_00 : ProjectivePointIntegral.sumRange 8 (term 3) = some 370723137993 := by decide +kernel
+private theorem part03_08 : ProjectivePointIntegral.sumRange 8 (term 3) = some 370723137993 :=
+  block03_00
+private theorem block03_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 3 (8+j)) = some 354748769369 := by decide +kernel
+theorem row03 : row 3 = some 725471907362 :=
+  appendPointBlock (f := term 3) (n := 8) (k := 8) part03_08 block03_08
+
+private theorem block04_00 : ProjectivePointIntegral.sumRange 8 (term 4) = some 431646670582 := by decide +kernel
+private theorem part04_08 : ProjectivePointIntegral.sumRange 8 (term 4) = some 431646670582 :=
+  block04_00
+private theorem block04_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 4 (8+j)) = some 402985955056 := by decide +kernel
+theorem row04 : row 4 = some 834632625638 :=
+  appendPointBlock (f := term 4) (n := 8) (k := 8) part04_08 block04_08
+
+private theorem block05_00 : ProjectivePointIntegral.sumRange 8 (term 5) = some 464338060017 := by decide +kernel
+private theorem part05_08 : ProjectivePointIntegral.sumRange 8 (term 5) = some 464338060017 :=
+  block05_00
+private theorem block05_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 5 (8+j)) = some 421138238171 := by decide +kernel
+theorem row05 : row 5 = some 885476298188 :=
+  appendPointBlock (f := term 5) (n := 8) (k := 8) part05_08 block05_08
+
+private theorem block06_00 : ProjectivePointIntegral.sumRange 8 (term 6) = some 468041798454 := by decide +kernel
+private theorem part06_08 : ProjectivePointIntegral.sumRange 8 (term 6) = some 468041798454 :=
+  block06_00
+private theorem block06_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 6 (8+j)) = some 411249956011 := by decide +kernel
+theorem row06 : row 6 = some 879291754465 :=
+  appendPointBlock (f := term 6) (n := 8) (k := 8) part06_08 block06_08
+
+private theorem block07_00 : ProjectivePointIntegral.sumRange 8 (term 7) = some 444367988897 := by decide +kernel
+private theorem part07_08 : ProjectivePointIntegral.sumRange 8 (term 7) = some 444367988897 :=
+  block07_00
+private theorem block07_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 7 (8+j)) = some 378000695442 := by decide +kernel
+theorem row07 : row 7 = some 822368684339 :=
+  appendPointBlock (f := term 7) (n := 8) (k := 8) part07_08 block07_08
+
+private theorem block08_00 : ProjectivePointIntegral.sumRange 8 (term 8) = some 397061666868 := by decide +kernel
+private theorem part08_08 : ProjectivePointIntegral.sumRange 8 (term 8) = some 397061666868 :=
+  block08_00
+private theorem block08_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 8 (8+j)) = some 327762334485 := by decide +kernel
+theorem row08 : row 8 = some 724824001353 :=
+  appendPointBlock (f := term 8) (n := 8) (k := 8) part08_08 block08_08
+
+private theorem block09_00 : ProjectivePointIntegral.sumRange 8 (term 9) = some 331614096080 := by decide +kernel
+private theorem part09_08 : ProjectivePointIntegral.sumRange 8 (term 9) = some 331614096080 :=
+  block09_00
+private theorem block09_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 9 (8+j)) = some 267462978280 := by decide +kernel
+theorem row09 : row 9 = some 599077074360 :=
+  appendPointBlock (f := term 9) (n := 8) (k := 8) part09_08 block09_08
+
+private theorem block10_00 : ProjectivePointIntegral.sumRange 8 (term 10) = some 254773083325 := by decide +kernel
+private theorem part10_08 : ProjectivePointIntegral.sumRange 8 (term 10) = some 254773083325 :=
+  block10_00
+private theorem block10_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 10 (8+j)) = some 203585893025 := by decide +kernel
+theorem row10 : row 10 = some 458358976350 :=
+  appendPointBlock (f := term 10) (n := 8) (k := 8) part10_08 block10_08
+
+private theorem block11_00 : ProjectivePointIntegral.sumRange 8 (term 11) = some 173558331023 := by decide +kernel
+private theorem part11_08 : ProjectivePointIntegral.sumRange 8 (term 11) = some 173558331023 :=
+  block11_00
+private theorem block11_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 11 (8+j)) = some 142142312170 := by decide +kernel
+theorem row11 : row 11 = some 315700643193 :=
+  appendPointBlock (f := term 11) (n := 8) (k := 8) part11_08 block11_08
+
+private theorem block12_00 : ProjectivePointIntegral.sumRange 8 (term 12) = some 95860536793 := by decide +kernel
+private theorem part12_08 : ProjectivePointIntegral.sumRange 8 (term 12) = some 95860536793 :=
+  block12_00
+private theorem block12_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 12 (8+j)) = some 87798361999 := by decide +kernel
+theorem row12 : row 12 = some 183658898792 :=
+  appendPointBlock (f := term 12) (n := 8) (k := 8) part12_08 block12_08
+
+private theorem block13_00 : ProjectivePointIntegral.sumRange 8 (term 13) = some 20095258143 := by decide +kernel
+private theorem part13_08 : ProjectivePointIntegral.sumRange 8 (term 13) = some 20095258143 :=
+  block13_00
+private theorem block13_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 13 (8+j)) = some 43346998443 := by decide +kernel
+theorem row13 : row 13 = some 63442256586 :=
+  appendPointBlock (f := term 13) (n := 8) (k := 8) part13_08 block13_08
+
+private theorem block14_00 : ProjectivePointIntegral.sumRange 8 (term 14) = some 0 := by decide +kernel
+private theorem part14_08 : ProjectivePointIntegral.sumRange 8 (term 14) = some 0 :=
+  block14_00
+private theorem block14_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 14 (8+j)) = some 1639582448 := by decide +kernel
+theorem row14 : row 14 = some 1639582448 :=
+  appendPointBlock (f := term 14) (n := 8) (k := 8) part14_08 block14_08
+
+private theorem block15_00 : ProjectivePointIntegral.sumRange 8 (term 15) = some 0 := by decide +kernel
+private theorem part15_08 : ProjectivePointIntegral.sumRange 8 (term 15) = some 0 :=
+  block15_00
+private theorem block15_08 : ProjectivePointIntegral.sumRange 8 (fun j ↦ term 15 (8+j)) = some 0 := by decide +kernel
+theorem row15 : row 15 = some 0 :=
+  appendPointBlock (f := term 15) (n := 8) (k := 8) part15_08 block15_08
+
 
 theorem sum00 : ProjectivePointIntegral.sumRange 0 row = some 0 := rfl
 theorem sum01 : ProjectivePointIntegral.sumRange 1 row = some 120565896528 :=
@@ -76,7 +175,7 @@ theorem sum16 : ProjectivePointIntegral.sumRange 16 row = some 7532719133135 :=
 
 def result : ℤ := 7532719133135
 
-theorem checked : CenteredProjective.check 52 16 a b = some result :=
+theorem checked : CenteredProjective.maskedCheck 52 16 masks a b = some result :=
   Option.bind_eq_some_iff.2 ⟨params, parameters_checked, sum16⟩
 
 end BlaschkeLebesgue.Certificates.DiagonalKernel.P010

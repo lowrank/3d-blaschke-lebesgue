@@ -402,242 +402,242 @@ theorem quadratures : Quadratures where
   p000 := by
     have ha : (rational 52 (band 0 (763 / 160000)).aMid) = P000.a := by decide +kernel
     have hb : (rational 52 (band 0 (763 / 160000)).bMid) = P000.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P000.checked
+    exact ⟨P000.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P000.masks) ha hb).trans P000.checked⟩
   p001 := by
     have ha : (rational 52 (band (763 / 160000) (2289 / 320000)).aMid) = P001.a := by decide +kernel
     have hb : (rational 52 (band (763 / 160000) (2289 / 320000)).bMid) = P001.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P001.checked
+    exact ⟨P001.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P001.masks) ha hb).trans P001.checked⟩
   p002 := by
     have ha : (rational 52 (band (2289 / 320000) (763 / 80000)).aMid) = P002.a := by decide +kernel
     have hb : (rational 52 (band (2289 / 320000) (763 / 80000)).bMid) = P002.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P002.checked
+    exact ⟨P002.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P002.masks) ha hb).trans P002.checked⟩
   p003 := by
     have ha : (rational 52 (band (763 / 80000) (763 / 64000)).aMid) = P003.a := by decide +kernel
     have hb : (rational 52 (band (763 / 80000) (763 / 64000)).bMid) = P003.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P003.checked
+    exact ⟨P003.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P003.masks) ha hb).trans P003.checked⟩
   p004 := by
     have ha : (rational 52 (band (763 / 64000) (2289 / 160000)).aMid) = P004.a := by decide +kernel
     have hb : (rational 52 (band (763 / 64000) (2289 / 160000)).bMid) = P004.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P004.checked
+    exact ⟨P004.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P004.masks) ha hb).trans P004.checked⟩
   p005 := by
     have ha : (rational 52 (band (2289 / 160000) (5341 / 320000)).aMid) = P005.a := by decide +kernel
     have hb : (rational 52 (band (2289 / 160000) (5341 / 320000)).bMid) = P005.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P005.checked
+    exact ⟨P005.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P005.masks) ha hb).trans P005.checked⟩
   p006 := by
     have ha : (rational 52 (band (5341 / 320000) (763 / 40000)).aMid) = P006.a := by decide +kernel
     have hb : (rational 52 (band (5341 / 320000) (763 / 40000)).bMid) = P006.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P006.checked
+    exact ⟨P006.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P006.masks) ha hb).trans P006.checked⟩
   p007 := by
     have ha : (rational 52 (band (763 / 40000) (6867 / 320000)).aMid) = P007.a := by decide +kernel
     have hb : (rational 52 (band (763 / 40000) (6867 / 320000)).bMid) = P007.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P007.checked
+    exact ⟨P007.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P007.masks) ha hb).trans P007.checked⟩
   p008 := by
     have ha : (rational 52 (band (6867 / 320000) (763 / 32000)).aMid) = P008.a := by decide +kernel
     have hb : (rational 52 (band (6867 / 320000) (763 / 32000)).bMid) = P008.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P008.checked
+    exact ⟨P008.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P008.masks) ha hb).trans P008.checked⟩
   p009 := by
     have ha : (rational 52 (band (763 / 32000) (8393 / 320000)).aMid) = P009.a := by decide +kernel
     have hb : (rational 52 (band (763 / 32000) (8393 / 320000)).bMid) = P009.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P009.checked
+    exact ⟨P009.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P009.masks) ha hb).trans P009.checked⟩
   p010 := by
     have ha : (rational 52 (band (8393 / 320000) (17549 / 640000)).aMid) = P010.a := by decide +kernel
     have hb : (rational 52 (band (8393 / 320000) (17549 / 640000)).bMid) = P010.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P010.checked
+    exact ⟨P010.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P010.masks) ha hb).trans P010.checked⟩
   p011 := by
     have ha : (rational 52 (band (17549 / 640000) (2289 / 80000)).aMid) = P011.a := by decide +kernel
     have hb : (rational 52 (band (17549 / 640000) (2289 / 80000)).bMid) = P011.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P011.checked
+    exact ⟨P011.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P011.masks) ha hb).trans P011.checked⟩
   p012 := by
     have ha : (rational 52 (band (2289 / 80000) (763 / 25600)).aMid) = P012.a := by decide +kernel
     have hb : (rational 52 (band (2289 / 80000) (763 / 25600)).bMid) = P012.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P012.checked
+    exact ⟨P012.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P012.masks) ha hb).trans P012.checked⟩
   p013 := by
     have ha : (rational 52 (band (763 / 25600) (9919 / 320000)).aMid) = P013.a := by decide +kernel
     have hb : (rational 52 (band (763 / 25600) (9919 / 320000)).bMid) = P013.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P013.checked
+    exact ⟨P013.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P013.masks) ha hb).trans P013.checked⟩
   p014 := by
     have ha : (rational 52 (band (9919 / 320000) (20601 / 640000)).aMid) = P014.a := by decide +kernel
     have hb : (rational 52 (band (9919 / 320000) (20601 / 640000)).bMid) = P014.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P014.checked
+    exact ⟨P014.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P014.masks) ha hb).trans P014.checked⟩
   p015 := by
     have ha : (rational 52 (band (20601 / 640000) (5341 / 160000)).aMid) = P015.a := by decide +kernel
     have hb : (rational 52 (band (20601 / 640000) (5341 / 160000)).bMid) = P015.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P015.checked
+    exact ⟨P015.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P015.masks) ha hb).trans P015.checked⟩
   p016 := by
     have ha : (rational 52 (band (5341 / 160000) (22127 / 640000)).aMid) = P016.a := by decide +kernel
     have hb : (rational 52 (band (5341 / 160000) (22127 / 640000)).bMid) = P016.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P016.checked
+    exact ⟨P016.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P016.masks) ha hb).trans P016.checked⟩
   p017 := by
     have ha : (rational 52 (band (22127 / 640000) (2289 / 64000)).aMid) = P017.a := by decide +kernel
     have hb : (rational 52 (band (22127 / 640000) (2289 / 64000)).bMid) = P017.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P017.checked
+    exact ⟨P017.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P017.masks) ha hb).trans P017.checked⟩
   p018 := by
     have ha : (rational 52 (band (2289 / 64000) (23653 / 640000)).aMid) = P018.a := by decide +kernel
     have hb : (rational 52 (band (2289 / 64000) (23653 / 640000)).bMid) = P018.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P018.checked
+    exact ⟨P018.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P018.masks) ha hb).trans P018.checked⟩
   p019 := by
     have ha : (rational 52 (band (23653 / 640000) (763 / 20000)).aMid) = P019.a := by decide +kernel
     have hb : (rational 52 (band (23653 / 640000) (763 / 20000)).bMid) = P019.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P019.checked
+    exact ⟨P019.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P019.masks) ha hb).trans P019.checked⟩
   p020 := by
     have ha : (rational 52 (band (763 / 20000) (25179 / 640000)).aMid) = P020.a := by decide +kernel
     have hb : (rational 52 (band (763 / 20000) (25179 / 640000)).bMid) = P020.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P020.checked
+    exact ⟨P020.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P020.masks) ha hb).trans P020.checked⟩
   p021 := by
     have ha : (rational 52 (band (25179 / 640000) (12971 / 320000)).aMid) = P021.a := by decide +kernel
     have hb : (rational 52 (band (25179 / 640000) (12971 / 320000)).bMid) = P021.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P021.checked
+    exact ⟨P021.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P021.masks) ha hb).trans P021.checked⟩
   p022 := by
     have ha : (rational 52 (band (12971 / 320000) (5341 / 128000)).aMid) = P022.a := by decide +kernel
     have hb : (rational 52 (band (12971 / 320000) (5341 / 128000)).bMid) = P022.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P022.checked
+    exact ⟨P022.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P022.masks) ha hb).trans P022.checked⟩
   p023 := by
     have ha : (rational 52 (band (5341 / 128000) (6867 / 160000)).aMid) = P023.a := by decide +kernel
     have hb : (rational 52 (band (5341 / 128000) (6867 / 160000)).bMid) = P023.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P023.checked
+    exact ⟨P023.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P023.masks) ha hb).trans P023.checked⟩
   p024 := by
     have ha : (rational 52 (band (6867 / 160000) (28231 / 640000)).aMid) = P024.a := by decide +kernel
     have hb : (rational 52 (band (6867 / 160000) (28231 / 640000)).bMid) = P024.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P024.checked
+    exact ⟨P024.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P024.masks) ha hb).trans P024.checked⟩
   p025 := by
     have ha : (rational 52 (band (28231 / 640000) (14497 / 320000)).aMid) = P025.a := by decide +kernel
     have hb : (rational 52 (band (28231 / 640000) (14497 / 320000)).bMid) = P025.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P025.checked
+    exact ⟨P025.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P025.masks) ha hb).trans P025.checked⟩
   p026 := by
     have ha : (rational 52 (band (14497 / 320000) (29757 / 640000)).aMid) = P026.a := by decide +kernel
     have hb : (rational 52 (band (14497 / 320000) (29757 / 640000)).bMid) = P026.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P026.checked
+    exact ⟨P026.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P026.masks) ha hb).trans P026.checked⟩
   p027 := by
     have ha : (rational 52 (band (29757 / 640000) (763 / 16000)).aMid) = P027.a := by decide +kernel
     have hb : (rational 52 (band (29757 / 640000) (763 / 16000)).bMid) = P027.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P027.checked
+    exact ⟨P027.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P027.masks) ha hb).trans P027.checked⟩
   p028 := by
     have ha : (rational 52 (band (763 / 16000) (31283 / 640000)).aMid) = P028.a := by decide +kernel
     have hb : (rational 52 (band (763 / 16000) (31283 / 640000)).bMid) = P028.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P028.checked
+    exact ⟨P028.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P028.masks) ha hb).trans P028.checked⟩
   p029 := by
     have ha : (rational 52 (band (31283 / 640000) (16023 / 320000)).aMid) = P029.a := by decide +kernel
     have hb : (rational 52 (band (31283 / 640000) (16023 / 320000)).bMid) = P029.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P029.checked
+    exact ⟨P029.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P029.masks) ha hb).trans P029.checked⟩
   p030 := by
     have ha : (rational 52 (band (16023 / 320000) (32809 / 640000)).aMid) = P030.a := by decide +kernel
     have hb : (rational 52 (band (16023 / 320000) (32809 / 640000)).bMid) = P030.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P030.checked
+    exact ⟨P030.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P030.masks) ha hb).trans P030.checked⟩
   p031 := by
     have ha : (rational 52 (band (32809 / 640000) (8393 / 160000)).aMid) = P031.a := by decide +kernel
     have hb : (rational 52 (band (32809 / 640000) (8393 / 160000)).bMid) = P031.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P031.checked
+    exact ⟨P031.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P031.masks) ha hb).trans P031.checked⟩
   p032 := by
     have ha : (rational 52 (band (8393 / 160000) (6867 / 128000)).aMid) = P032.a := by decide +kernel
     have hb : (rational 52 (band (8393 / 160000) (6867 / 128000)).bMid) = P032.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P032.checked
+    exact ⟨P032.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P032.masks) ha hb).trans P032.checked⟩
   p033 := by
     have ha : (rational 52 (band (6867 / 128000) (17549 / 320000)).aMid) = P033.a := by decide +kernel
     have hb : (rational 52 (band (6867 / 128000) (17549 / 320000)).bMid) = P033.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P033.checked
+    exact ⟨P033.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P033.masks) ha hb).trans P033.checked⟩
   p034 := by
     have ha : (rational 52 (band (17549 / 320000) (35861 / 640000)).aMid) = P034.a := by decide +kernel
     have hb : (rational 52 (band (17549 / 320000) (35861 / 640000)).bMid) = P034.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P034.checked
+    exact ⟨P034.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P034.masks) ha hb).trans P034.checked⟩
   p035 := by
     have ha : (rational 52 (band (35861 / 640000) (2289 / 40000)).aMid) = P035.a := by decide +kernel
     have hb : (rational 52 (band (35861 / 640000) (2289 / 40000)).bMid) = P035.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P035.checked
+    exact ⟨P035.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P035.masks) ha hb).trans P035.checked⟩
   p036 := by
     have ha : (rational 52 (band (2289 / 40000) (37387 / 640000)).aMid) = P036.a := by decide +kernel
     have hb : (rational 52 (band (2289 / 40000) (37387 / 640000)).bMid) = P036.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P036.checked
+    exact ⟨P036.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P036.masks) ha hb).trans P036.checked⟩
   p037 := by
     have ha : (rational 52 (band (37387 / 640000) (763 / 12800)).aMid) = P037.a := by decide +kernel
     have hb : (rational 52 (band (37387 / 640000) (763 / 12800)).bMid) = P037.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P037.checked
+    exact ⟨P037.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P037.masks) ha hb).trans P037.checked⟩
   p038 := by
     have ha : (rational 52 (band (763 / 12800) (38913 / 640000)).aMid) = P038.a := by decide +kernel
     have hb : (rational 52 (band (763 / 12800) (38913 / 640000)).bMid) = P038.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P038.checked
+    exact ⟨P038.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P038.masks) ha hb).trans P038.checked⟩
   p039 := by
     have ha : (rational 52 (band (38913 / 640000) (9919 / 160000)).aMid) = P039.a := by decide +kernel
     have hb : (rational 52 (band (38913 / 640000) (9919 / 160000)).bMid) = P039.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 24) ha hb).trans P039.checked
+    exact ⟨P039.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 24 P039.masks) ha hb).trans P039.checked⟩
   p040 := by
     have ha : (rational 52 (band (9919 / 160000) (40439 / 640000)).aMid) = P040.a := by decide +kernel
     have hb : (rational 52 (band (9919 / 160000) (40439 / 640000)).bMid) = P040.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P040.checked
+    exact ⟨P040.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P040.masks) ha hb).trans P040.checked⟩
   p041 := by
     have ha : (rational 52 (band (40439 / 640000) (20601 / 320000)).aMid) = P041.a := by decide +kernel
     have hb : (rational 52 (band (40439 / 640000) (20601 / 320000)).bMid) = P041.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P041.checked
+    exact ⟨P041.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P041.masks) ha hb).trans P041.checked⟩
   p042 := by
     have ha : (rational 52 (band (20601 / 320000) (8393 / 128000)).aMid) = P042.a := by decide +kernel
     have hb : (rational 52 (band (20601 / 320000) (8393 / 128000)).bMid) = P042.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P042.checked
+    exact ⟨P042.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P042.masks) ha hb).trans P042.checked⟩
   p043 := by
     have ha : (rational 52 (band (8393 / 128000) (5341 / 80000)).aMid) = P043.a := by decide +kernel
     have hb : (rational 52 (band (8393 / 128000) (5341 / 80000)).bMid) = P043.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P043.checked
+    exact ⟨P043.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P043.masks) ha hb).trans P043.checked⟩
   p044 := by
     have ha : (rational 52 (band (5341 / 80000) (43491 / 640000)).aMid) = P044.a := by decide +kernel
     have hb : (rational 52 (band (5341 / 80000) (43491 / 640000)).bMid) = P044.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P044.checked
+    exact ⟨P044.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P044.masks) ha hb).trans P044.checked⟩
   p045 := by
     have ha : (rational 52 (band (43491 / 640000) (22127 / 320000)).aMid) = P045.a := by decide +kernel
     have hb : (rational 52 (band (43491 / 640000) (22127 / 320000)).bMid) = P045.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P045.checked
+    exact ⟨P045.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P045.masks) ha hb).trans P045.checked⟩
   p046 := by
     have ha : (rational 52 (band (22127 / 320000) (45017 / 640000)).aMid) = P046.a := by decide +kernel
     have hb : (rational 52 (band (22127 / 320000) (45017 / 640000)).bMid) = P046.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P046.checked
+    exact ⟨P046.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P046.masks) ha hb).trans P046.checked⟩
   p047 := by
     have ha : (rational 52 (band (45017 / 640000) (2289 / 32000)).aMid) = P047.a := by decide +kernel
     have hb : (rational 52 (band (45017 / 640000) (2289 / 32000)).bMid) = P047.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P047.checked
+    exact ⟨P047.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P047.masks) ha hb).trans P047.checked⟩
   p048 := by
     have ha : (rational 52 (band (2289 / 32000) (46543 / 640000)).aMid) = P048.a := by decide +kernel
     have hb : (rational 52 (band (2289 / 32000) (46543 / 640000)).bMid) = P048.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P048.checked
+    exact ⟨P048.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P048.masks) ha hb).trans P048.checked⟩
   p049 := by
     have ha : (rational 52 (band (46543 / 640000) (23653 / 320000)).aMid) = P049.a := by decide +kernel
     have hb : (rational 52 (band (46543 / 640000) (23653 / 320000)).bMid) = P049.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P049.checked
+    exact ⟨P049.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P049.masks) ha hb).trans P049.checked⟩
   p050 := by
     have ha : (rational 52 (band (23653 / 320000) (48069 / 640000)).aMid) = P050.a := by decide +kernel
     have hb : (rational 52 (band (23653 / 320000) (48069 / 640000)).bMid) = P050.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 20) ha hb).trans P050.checked
+    exact ⟨P050.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 20 P050.masks) ha hb).trans P050.checked⟩
   p051 := by
     have ha : (rational 52 (band (48069 / 640000) (763 / 10000)).aMid) = P051.a := by decide +kernel
     have hb : (rational 52 (band (48069 / 640000) (763 / 10000)).bMid) = P051.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P051.checked
+    exact ⟨P051.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P051.masks) ha hb).trans P051.checked⟩
   p052 := by
     have ha : (rational 52 (band (763 / 10000) (6141 / 80000)).aMid) = P052.a := by decide +kernel
     have hb : (rational 52 (band (763 / 10000) (6141 / 80000)).bMid) = P052.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P052.checked
+    exact ⟨P052.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P052.masks) ha hb).trans P052.checked⟩
   p053 := by
     have ha : (rational 52 (band (6141 / 80000) (3089 / 40000)).aMid) = P053.a := by decide +kernel
     have hb : (rational 52 (band (6141 / 80000) (3089 / 40000)).bMid) = P053.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P053.checked
+    exact ⟨P053.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P053.masks) ha hb).trans P053.checked⟩
   p054 := by
     have ha : (rational 52 (band (3089 / 40000) (1243 / 16000)).aMid) = P054.a := by decide +kernel
     have hb : (rational 52 (band (3089 / 40000) (1243 / 16000)).bMid) = P054.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P054.checked
+    exact ⟨P054.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P054.masks) ha hb).trans P054.checked⟩
   p055 := by
     have ha : (rational 52 (band (1243 / 16000) (1563 / 20000)).aMid) = P055.a := by decide +kernel
     have hb : (rational 52 (band (1243 / 16000) (1563 / 20000)).bMid) = P055.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P055.checked
+    exact ⟨P055.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P055.masks) ha hb).trans P055.checked⟩
   p056 := by
     have ha : (rational 52 (band (1563 / 20000) (6289 / 80000)).aMid) = P056.a := by decide +kernel
     have hb : (rational 52 (band (1563 / 20000) (6289 / 80000)).bMid) = P056.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P056.checked
+    exact ⟨P056.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P056.masks) ha hb).trans P056.checked⟩
   p057 := by
     have ha : (rational 52 (band (6289 / 80000) (3163 / 40000)).aMid) = P057.a := by decide +kernel
     have hb : (rational 52 (band (6289 / 80000) (3163 / 40000)).bMid) = P057.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P057.checked
+    exact ⟨P057.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P057.masks) ha hb).trans P057.checked⟩
   p058 := by
     have ha : (rational 52 (band (3163 / 40000) (6363 / 80000)).aMid) = P058.a := by decide +kernel
     have hb : (rational 52 (band (3163 / 40000) (6363 / 80000)).bMid) = P058.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P058.checked
+    exact ⟨P058.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P058.masks) ha hb).trans P058.checked⟩
   p059 := by
     have ha : (rational 52 (band (6363 / 80000) (2 / 25)).aMid) = P059.a := by decide +kernel
     have hb : (rational 52 (band (6363 / 80000) (2 / 25)).bMid) = P059.b := by decide +kernel
-    exact (congrArg₂ (CenteredProjective.check 52 16) ha hb).trans P059.checked
+    exact ⟨P059.masks, (congrArg₂ (CenteredProjective.maskedCheck 52 16 P059.masks) ha hb).trans P059.checked⟩
 
 end BlaschkeLebesgue.Certificates.DiagonalCover

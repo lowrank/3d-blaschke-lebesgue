@@ -88,17 +88,26 @@ theorem cell_sound {p n i j : ℕ} {par : Params Interval} {l : ℤ} {a b : ℝ}
     rwa [UniformGrid.point_eq_midpoint_sub hn i, UniformGrid.point_succ_eq_midpoint_add hn i,
       UniformGrid.point_eq_midpoint_sub hn j, UniformGrid.point_succ_eq_midpoint_add hn j] at hc
 
+private theorem sum_cells_sound {p n : ℕ} {f : ℕ → ℕ → Option ℤ} {l : ℤ} {a b : ℝ}
+    (h : sumRange n (fun i ↦ sumRange n (f i)) = some l) (hn : 0 < n)
+    (hchi : |Completion.obliquity a b| < 1)
+    (lower : ∀ i < n, ∀ j < n, ∀ w, f i j = some w →
+      value p w ≤ ∫ s in UniformGrid.point n i..UniformGrid.point n (i+1),
+        ∫ t in UniformGrid.point n j..UniformGrid.point n (j+1), Completion.unitSquareDensity a b s t) :
+    value p l ≤ Completion.fixedSquareIntegral a b := by
+  have hb := sumRange_lower h (g := fun i ↦ ∑ j ∈ Finset.range n,
+      ∫ s in UniformGrid.point n i..UniformGrid.point n (i + 1),
+        ∫ t in UniformGrid.point n j..UniformGrid.point n (j + 1), Completion.unitSquareDensity a b s t)
+    (fun i hi v hv ↦ sumRange_lower hv (fun j hj w hw ↦ lower i hi j hj w hw))
+  have he := UniformGrid.integral_unitSquare_eq_sum (Completion.continuous_unitSquareDensity_of_obliquity hchi) hn
+  exact hb.trans_eq he.symm
+
 theorem grid_sound {p n : ℕ} {par : Params Interval} {l : ℤ} {a b : ℝ}
     (h : grid p n par = some l) (hn : 0 < n)
     (hp : par.Rel (fun I z ↦ I.Contains p z) (realParams a b))
     (ha : 0 ≤ a) (hchi : |Completion.obliquity a b| < 1) :
     value p l ≤ Completion.fixedSquareIntegral a b := by
-  have hb := sumRange_lower h (g := fun i ↦ ∑ j ∈ Finset.range n,
-      ∫ s in UniformGrid.point n i..UniformGrid.point n (i + 1),
-        ∫ t in UniformGrid.point n j..UniformGrid.point n (j + 1), Completion.unitSquareDensity a b s t)
-    (fun i hi v hv ↦ sumRange_lower hv (fun j hj w hw ↦ cell_sound hw hi hj hp ha hchi))
-  have he := UniformGrid.integral_unitSquare_eq_sum (Completion.continuous_unitSquareDensity_of_obliquity hchi) hn
-  exact hb.trans_eq he.symm
+  exact sum_cells_sound h hn hchi fun _ hi _ hj _ hw ↦ cell_sound hw hi hj hp ha hchi
 
 theorem check_sound {p n : ℕ} {A B : Interval} {l : ℤ} {a b : ℝ}
     (h : check p n A B = some l) (hn : 0 < n) (hA : A.Contains p a) (hB : B.Contains p b)
@@ -108,5 +117,26 @@ theorem check_sound {p n : ℕ} {A B : Interval} {l : ℤ} {a b : ℝ}
   obtain ⟨par, hp, hg⟩ := h
   exact grid_sound hg hn (paramsInterval_sound hp hA hB) ha hchi
 
+
+theorem maskedCheck_sound {p n : ℕ} {masks : Array ℕ} {A B : Interval} {l : ℤ} {a b : ℝ}
+    (h : maskedCheck p n masks A B = some l) (hn : 0 < n) (hA : A.Contains p a) (hB : B.Contains p b)
+    (ha : 0 ≤ a) (hchi : |Completion.obliquity a b| < 1) :
+    value p l ≤ Completion.fixedSquareIntegral a b := by
+  obtain ⟨par, hp, hg⟩ := Option.bind_eq_some_iff.mp h
+  apply sum_cells_sound hg hn hchi
+  intro i hi j hj w hw
+  change maskedCell p n masks par i j = some w at hw
+  unfold maskedCell at hw
+  split at hw
+  · exact cell_sound hw hi hj (paramsInterval_sound hp hA hB) ha hchi
+  · have hzero : (0 : ℤ) = w := Option.some.inj hw
+    subst w
+    rw [value_zero]
+    apply intervalIntegral.integral_nonneg (UniformGrid.point_mono n (Nat.le_succ i))
+    intro s hs
+    apply intervalIntegral.integral_nonneg (UniformGrid.point_mono n (Nat.le_succ j))
+    intro t ht
+    have hst := UniformGrid.cell_subset_unitSquare hi hj (show (s,t) ∈ UniformGrid.cell n i j from ⟨hs,ht⟩)
+    exact Completion.unitSquareDensity_nonneg_of_obliquity ha hchi hst.1.1 t
 
 end BlaschkeLebesgue.Certificates.CenteredProjective

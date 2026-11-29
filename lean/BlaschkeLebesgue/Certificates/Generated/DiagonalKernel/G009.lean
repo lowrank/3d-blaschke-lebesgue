@@ -20,41 +20,234 @@ def params : Params Jet := ⟨⟨⟨3909970107143076, 3913210862036062⟩, ⟨64
 
 theorem parameters_checked : parameterJets 52 true a b = some params := by decide +kernel
 
-def row (i : ℕ) : Option Interval :=
-  ProjectiveGradientIntegral.sumRange 32 fun j ↦ ProjectiveGradientIntegral.cell 52 32 params i j
+def term (i j : ℕ) : Option Interval := ProjectiveGradientIntegral.cell 52 32 params i j
 
-theorem row00 : row 0 = some ⟨-292719411488, 114063571⟩ := by decide +kernel
-theorem row01 : row 1 = some ⟨-595279560765, -233062150368⟩ := by decide +kernel
-theorem row02 : row 2 = some ⟨-903443650474, -445181954886⟩ := by decide +kernel
-theorem row03 : row 3 = some ⟨-1212858949108, -630055260981⟩ := by decide +kernel
-theorem row04 : row 4 = some ⟨-1519265415023, -782414256700⟩ := by decide +kernel
-theorem row05 : row 5 = some ⟨-1818603652588, -898104114472⟩ := by decide +kernel
-theorem row06 : row 6 = some ⟨-2107103101451, -974227564832⟩ := by decide +kernel
-theorem row07 : row 7 = some ⟨-2381347137629, -1009238080947⟩ := by decide +kernel
-theorem row08 : row 8 = some ⟨-2638313779724, -1002979459567⟩ := by decide +kernel
-theorem row09 : row 9 = some ⟨-2875392514307, -956672596478⟩ := by decide +kernel
-theorem row10 : row 10 = some ⟨-3090379341878, -872168255905⟩ := by decide +kernel
-theorem row11 : row 11 = some ⟨-3281453382157, -752199613239⟩ := by decide +kernel
-theorem row12 : row 12 = some ⟨-3447139199591, -601836453641⟩ := by decide +kernel
-theorem row13 : row 13 = some ⟨-3586259401235, -425528185948⟩ := by decide +kernel
-theorem row14 : row 14 = some ⟨-3697882049388, -223666064335⟩ := by decide +kernel
-theorem row15 : row 15 = some ⟨-3781267083581, -1815693249⟩ := by decide +kernel
-theorem row16 : row 16 = some ⟨-3835830621129, 233904477304⟩ := by decide +kernel
-theorem row17 : row 17 = some ⟨-3861095618376, 475389392031⟩ := by decide +kernel
-theorem row18 : row 18 = some ⟨-3857315747675, 717335503076⟩ := by decide +kernel
-theorem row19 : row 19 = some ⟨-3825762242882, 957843852841⟩ := by decide +kernel
-theorem row20 : row 20 = some ⟨-3766389307443, 1190692240380⟩ := by decide +kernel
-theorem row21 : row 21 = some ⟨-3678935115965, 1424679293259⟩ := by decide +kernel
-theorem row22 : row 22 = some ⟨-3563078969547, 1676539313751⟩ := by decide +kernel
-theorem row23 : row 23 = some ⟨-3425950631894, 1917082447414⟩ := by decide +kernel
-theorem row24 : row 24 = some ⟨-3261281465154, 2126861688259⟩ := by decide +kernel
-theorem row25 : row 25 = some ⟨-3067689555835, 2299580142058⟩ := by decide +kernel
-theorem row26 : row 26 = some ⟨-2846727570017, 2430347986163⟩ := by decide +kernel
-theorem row27 : row 27 = some ⟨-2628495194226, 2515164832452⟩ := by decide +kernel
-theorem row28 : row 28 = some ⟨-2415332163917, 2549072005735⟩ := by decide +kernel
-theorem row29 : row 29 = some ⟨-2212558984848, 2534953760272⟩ := by decide +kernel
-theorem row30 : row 30 = some ⟨-2098791241881, 2633472365509⟩ := by decide +kernel
-theorem row31 : row 31 = some ⟨-1948307367533, 2360920448374⟩ := by decide +kernel
+def row (i : ℕ) : Option Interval := ProjectiveGradientIntegral.sumRange 32 (term i)
+
+private theorem block00_00 : ProjectiveGradientIntegral.sumRange 16 (term 0) = some ⟨-146037504474, 46031870⟩ := by decide +kernel
+private theorem part00_16 : ProjectiveGradientIntegral.sumRange 16 (term 0) = some ⟨-146037504474, 46031870⟩ :=
+  block00_00
+private theorem block00_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 0 (16+j)) = some ⟨-146681907014, 68031701⟩ := by decide +kernel
+theorem row00 : row 0 = some ⟨-292719411488, 114063571⟩ :=
+  appendGradientBlock (f := term 0) (n := 16) (k := 16) part00_16 block00_16
+
+private theorem block01_00 : ProjectiveGradientIntegral.sumRange 16 (term 1) = some ⟨-295745099688, -117752960117⟩ := by decide +kernel
+private theorem part01_16 : ProjectiveGradientIntegral.sumRange 16 (term 1) = some ⟨-295745099688, -117752960117⟩ :=
+  block01_00
+private theorem block01_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 1 (16+j)) = some ⟨-299534461077, -115309190251⟩ := by decide +kernel
+theorem row01 : row 1 = some ⟨-595279560765, -233062150368⟩ :=
+  appendGradientBlock (f := term 1) (n := 16) (k := 16) part01_16 block01_16
+
+private theorem block02_00 : ProjectiveGradientIntegral.sumRange 16 (term 2) = some ⟨-447153312604, -227041280207⟩ := by decide +kernel
+private theorem part02_16 : ProjectiveGradientIntegral.sumRange 16 (term 2) = some ⟨-447153312604, -227041280207⟩ :=
+  block02_00
+private theorem block02_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 2 (16+j)) = some ⟨-456290337870, -218140674679⟩ := by decide +kernel
+theorem row02 : row 2 = some ⟨-903443650474, -445181954886⟩ :=
+  appendGradientBlock (f := term 2) (n := 16) (k := 16) part02_16 block02_16
+
+private theorem block03_00 : ProjectiveGradientIntegral.sumRange 16 (term 3) = some ⟨-598237470895, -325167613467⟩ := by decide +kernel
+private theorem part03_16 : ProjectiveGradientIntegral.sumRange 16 (term 3) = some ⟨-598237470895, -325167613467⟩ :=
+  block03_00
+private theorem block03_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 3 (16+j)) = some ⟨-614621478213, -304887647514⟩ := by decide +kernel
+theorem row03 : row 3 = some ⟨-1212858949108, -630055260981⟩ :=
+  appendGradientBlock (f := term 3) (n := 16) (k := 16) part03_16 block03_16
+
+private theorem block04_00 : ProjectiveGradientIntegral.sumRange 16 (term 4) = some ⟨-746993106674, -409781624399⟩ := by decide +kernel
+private theorem part04_16 : ProjectiveGradientIntegral.sumRange 16 (term 4) = some ⟨-746993106674, -409781624399⟩ :=
+  block04_00
+private theorem block04_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 4 (16+j)) = some ⟨-772272308349, -372632632301⟩ := by decide +kernel
+theorem row04 : row 4 = some ⟨-1519265415023, -782414256700⟩ :=
+  appendGradientBlock (f := term 4) (n := 16) (k := 16) part04_16 block04_16
+
+private theorem block05_00 : ProjectiveGradientIntegral.sumRange 16 (term 5) = some ⟨-891473107973, -478903017117⟩ := by decide +kernel
+private theorem part05_16 : ProjectiveGradientIntegral.sumRange 16 (term 5) = some ⟨-891473107973, -478903017117⟩ :=
+  block05_00
+private theorem block05_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 5 (16+j)) = some ⟨-927130544615, -419201097355⟩ := by decide +kernel
+theorem row05 : row 5 = some ⟨-1818603652588, -898104114472⟩ :=
+  appendGradientBlock (f := term 5) (n := 16) (k := 16) part05_16 block05_16
+
+private theorem block06_00 : ProjectiveGradientIntegral.sumRange 16 (term 6) = some ⟨-1029820373782, -530980529121⟩ := by decide +kernel
+private theorem part06_16 : ProjectiveGradientIntegral.sumRange 16 (term 6) = some ⟨-1029820373782, -530980529121⟩ :=
+  block06_00
+private theorem block06_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 6 (16+j)) = some ⟨-1077282727669, -443247035711⟩ := by decide +kernel
+theorem row06 : row 6 = some ⟨-2107103101451, -974227564832⟩ :=
+  appendGradientBlock (f := term 6) (n := 16) (k := 16) part06_16 block06_16
+
+private theorem block07_00 : ProjectiveGradientIntegral.sumRange 16 (term 7) = some ⟨-1160294996617, -564939161343⟩ := by decide +kernel
+private theorem part07_16 : ProjectiveGradientIntegral.sumRange 16 (term 7) = some ⟨-1160294996617, -564939161343⟩ :=
+  block07_00
+private theorem block07_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 7 (16+j)) = some ⟨-1221052141012, -444298919604⟩ := by decide +kernel
+theorem row07 : row 7 = some ⟨-2381347137629, -1009238080947⟩ :=
+  appendGradientBlock (f := term 7) (n := 16) (k := 16) part07_16 block07_16
+
+private theorem block08_00 : ProjectiveGradientIntegral.sumRange 16 (term 8) = some ⟨-1281295368337, -580214389108⟩ := by decide +kernel
+private theorem part08_16 : ProjectiveGradientIntegral.sumRange 16 (term 8) = some ⟨-1281295368337, -580214389108⟩ :=
+  block08_00
+private theorem block08_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 8 (16+j)) = some ⟨-1357018411387, -422765070459⟩ := by decide +kernel
+theorem row08 : row 8 = some ⟨-2638313779724, -1002979459567⟩ :=
+  appendGradientBlock (f := term 8) (n := 16) (k := 16) part08_16 block08_16
+
+private theorem block09_00 : ProjectiveGradientIntegral.sumRange 16 (term 9) = some ⟨-1391372937923, -576772581186⟩ := by decide +kernel
+private theorem part09_16 : ProjectiveGradientIntegral.sumRange 16 (term 9) = some ⟨-1391372937923, -576772581186⟩ :=
+  block09_00
+private theorem block09_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 9 (16+j)) = some ⟨-1484019576384, -379900015292⟩ := by decide +kernel
+theorem row09 : row 9 = some ⟨-2875392514307, -956672596478⟩ :=
+  appendGradientBlock (f := term 9) (n := 16) (k := 16) part09_16 block09_16
+
+private theorem block10_00 : ProjectiveGradientIntegral.sumRange 16 (term 10) = some ⟨-1489240671021, -555117352754⟩ := by decide +kernel
+private theorem part10_16 : ProjectiveGradientIntegral.sumRange 16 (term 10) = some ⟨-1489240671021, -555117352754⟩ :=
+  block10_00
+private theorem block10_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 10 (16+j)) = some ⟨-1601138670857, -317050903151⟩ := by decide +kernel
+theorem row10 : row 10 = some ⟨-3090379341878, -872168255905⟩ :=
+  appendGradientBlock (f := term 10) (n := 16) (k := 16) part10_16 block10_16
+
+private theorem block11_00 : ProjectiveGradientIntegral.sumRange 16 (term 11) = some ⟨-1573775550824, -516282069401⟩ := by decide +kernel
+private theorem part11_16 : ProjectiveGradientIntegral.sumRange 16 (term 11) = some ⟨-1573775550824, -516282069401⟩ :=
+  block11_00
+private theorem block11_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 11 (16+j)) = some ⟨-1707677831333, -235917543838⟩ := by decide +kernel
+theorem row11 : row 11 = some ⟨-3281453382157, -752199613239⟩ :=
+  appendGradientBlock (f := term 11) (n := 16) (k := 16) part11_16 block11_16
+
+private theorem block12_00 : ProjectiveGradientIntegral.sumRange 16 (term 12) = some ⟨-1644015704174, -461809180084⟩ := by decide +kernel
+private theorem part12_16 : ProjectiveGradientIntegral.sumRange 16 (term 12) = some ⟨-1644015704174, -461809180084⟩ :=
+  block12_00
+private theorem block12_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 12 (16+j)) = some ⟨-1803123495417, -140027273557⟩ := by decide +kernel
+theorem row12 : row 12 = some ⟨-3447139199591, -601836453641⟩ :=
+  appendGradientBlock (f := term 12) (n := 16) (k := 16) part12_16 block12_16
+
+private theorem block13_00 : ProjectiveGradientIntegral.sumRange 16 (term 13) = some ⟨-1699152924531, -393716522865⟩ := by decide +kernel
+private theorem part13_16 : ProjectiveGradientIntegral.sumRange 16 (term 13) = some ⟨-1699152924531, -393716522865⟩ :=
+  block13_00
+private theorem block13_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 13 (16+j)) = some ⟨-1887106476704, -31811663083⟩ := by decide +kernel
+theorem row13 : row 13 = some ⟨-3586259401235, -425528185948⟩ :=
+  appendGradientBlock (f := term 13) (n := 16) (k := 16) part13_16 block13_16
+
+private theorem block14_00 : ProjectiveGradientIntegral.sumRange 16 (term 14) = some ⟨-1738521490080, -313644186042⟩ := by decide +kernel
+private theorem part14_16 : ProjectiveGradientIntegral.sumRange 16 (term 14) = some ⟨-1738521490080, -313644186042⟩ :=
+  block14_00
+private theorem block14_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 14 (16+j)) = some ⟨-1959360559308, 89978121707⟩ := by decide +kernel
+theorem row14 : row 14 = some ⟨-3697882049388, -223666064335⟩ :=
+  appendGradientBlock (f := term 14) (n := 16) (k := 16) part14_16 block14_16
+
+private theorem block15_00 : ProjectiveGradientIntegral.sumRange 16 (term 15) = some ⟨-1761584239949, -223918780249⟩ := by decide +kernel
+private theorem part15_16 : ProjectiveGradientIntegral.sumRange 16 (term 15) = some ⟨-1761584239949, -223918780249⟩ :=
+  block15_00
+private theorem block15_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 15 (16+j)) = some ⟨-2019682843632, 222103087000⟩ := by decide +kernel
+theorem row15 : row 15 = some ⟨-3781267083581, -1815693249⟩ :=
+  appendGradientBlock (f := term 15) (n := 16) (k := 16) part15_16 block15_16
+
+private theorem block16_00 : ProjectiveGradientIntegral.sumRange 16 (term 16) = some ⟨-1767916877724, -127400541204⟩ := by decide +kernel
+private theorem part16_16 : ProjectiveGradientIntegral.sumRange 16 (term 16) = some ⟨-1767916877724, -127400541204⟩ :=
+  block16_00
+private theorem block16_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 16 (16+j)) = some ⟨-2067913743405, 361305018508⟩ := by decide +kernel
+theorem row16 : row 16 = some ⟨-3835830621129, 233904477304⟩ :=
+  appendGradientBlock (f := term 16) (n := 16) (k := 16) part16_16 block16_16
+
+private theorem block17_00 : ProjectiveGradientIntegral.sumRange 16 (term 17) = some ⟨-1757191426923, -28920076481⟩ := by decide +kernel
+private theorem part17_16 : ProjectiveGradientIntegral.sumRange 16 (term 17) = some ⟨-1757191426923, -28920076481⟩ :=
+  block17_00
+private theorem block17_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 17 (16+j)) = some ⟨-2103904191453, 504309468512⟩ := by decide +kernel
+theorem row17 : row 17 = some ⟨-3861095618376, 475389392031⟩ :=
+  appendGradientBlock (f := term 17) (n := 16) (k := 16) part17_16 block17_16
+
+private theorem block18_00 : ProjectiveGradientIntegral.sumRange 16 (term 18) = some ⟨-1729159676516, 69542907079⟩ := by decide +kernel
+private theorem part18_16 : ProjectiveGradientIntegral.sumRange 16 (term 18) = some ⟨-1729159676516, 69542907079⟩ :=
+  block18_00
+private theorem block18_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 18 (16+j)) = some ⟨-2128156071159, 647792595997⟩ := by decide +kernel
+theorem row18 : row 18 = some ⟨-3857315747675, 717335503076⟩ :=
+  appendGradientBlock (f := term 18) (n := 16) (k := 16) part18_16 block18_16
+
+private theorem block19_00 : ProjectiveGradientIntegral.sumRange 16 (term 19) = some ⟨-1683637337351, 167990763032⟩ := by decide +kernel
+private theorem part19_16 : ProjectiveGradientIntegral.sumRange 16 (term 19) = some ⟨-1683637337351, 167990763032⟩ :=
+  block19_00
+private theorem block19_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 19 (16+j)) = some ⟨-2142124905531, 789853089809⟩ := by decide +kernel
+theorem row19 : row 19 = some ⟨-3825762242882, 957843852841⟩ :=
+  appendGradientBlock (f := term 19) (n := 16) (k := 16) part19_16 block19_16
+
+private theorem block20_00 : ProjectiveGradientIntegral.sumRange 16 (term 20) = some ⟨-1620490902865, 263904637079⟩ := by decide +kernel
+private theorem part20_16 : ProjectiveGradientIntegral.sumRange 16 (term 20) = some ⟨-1620490902865, 263904637079⟩ :=
+  block20_00
+private theorem block20_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 20 (16+j)) = some ⟨-2145898404578, 926787603301⟩ := by decide +kernel
+theorem row20 : row 20 = some ⟨-3766389307443, 1190692240380⟩ :=
+  appendGradientBlock (f := term 20) (n := 16) (k := 16) part20_16 block20_16
+
+private theorem block21_00 : ProjectiveGradientIntegral.sumRange 16 (term 21) = some ⟨-1539631537893, 355406547836⟩ := by decide +kernel
+private theorem part21_16 : ProjectiveGradientIntegral.sumRange 16 (term 21) = some ⟨-1539631537893, 355406547836⟩ :=
+  block21_00
+private theorem block21_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 21 (16+j)) = some ⟨-2139303578072, 1069272745423⟩ := by decide +kernel
+theorem row21 : row 21 = some ⟨-3678935115965, 1424679293259⟩ :=
+  appendGradientBlock (f := term 21) (n := 16) (k := 16) part21_16 block21_16
+
+private theorem block22_00 : ProjectiveGradientIntegral.sumRange 16 (term 22) = some ⟨-1440983906962, 465303261366⟩ := by decide +kernel
+private theorem part22_16 : ProjectiveGradientIntegral.sumRange 16 (term 22) = some ⟨-1440983906962, 465303261366⟩ :=
+  block22_00
+private theorem block22_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 22 (16+j)) = some ⟨-2122095062585, 1211236052385⟩ := by decide +kernel
+theorem row22 : row 22 = some ⟨-3563078969547, 1676539313751⟩ :=
+  appendGradientBlock (f := term 22) (n := 16) (k := 16) part22_16 block22_16
+
+private theorem block23_00 : ProjectiveGradientIntegral.sumRange 16 (term 23) = some ⟨-1327457558555, 577430036278⟩ := by decide +kernel
+private theorem part23_16 : ProjectiveGradientIntegral.sumRange 16 (term 23) = some ⟨-1327457558555, 577430036278⟩ :=
+  block23_00
+private theorem block23_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 23 (16+j)) = some ⟨-2098493073339, 1339652411136⟩ := by decide +kernel
+theorem row23 : row 23 = some ⟨-3425950631894, 1917082447414⟩ :=
+  appendGradientBlock (f := term 23) (n := 16) (k := 16) part23_16 block23_16
+
+private theorem block24_00 : ProjectiveGradientIntegral.sumRange 16 (term 24) = some ⟨-1197759535875, 676016385775⟩ := by decide +kernel
+private theorem part24_16 : ProjectiveGradientIntegral.sumRange 16 (term 24) = some ⟨-1197759535875, 676016385775⟩ :=
+  block24_00
+private theorem block24_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 24 (16+j)) = some ⟨-2063521929279, 1450845302484⟩ := by decide +kernel
+theorem row24 : row 24 = some ⟨-3261281465154, 2126861688259⟩ :=
+  appendGradientBlock (f := term 24) (n := 16) (k := 16) part24_16 block24_16
+
+private theorem block25_00 : ProjectiveGradientIntegral.sumRange 16 (term 25) = some ⟨-1052343242194, 757878070559⟩ := by decide +kernel
+private theorem part25_16 : ProjectiveGradientIntegral.sumRange 16 (term 25) = some ⟨-1052343242194, 757878070559⟩ :=
+  block25_00
+private theorem block25_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 25 (16+j)) = some ⟨-2015346313641, 1541702071499⟩ := by decide +kernel
+theorem row25 : row 25 = some ⟨-3067689555835, 2299580142058⟩ :=
+  appendGradientBlock (f := term 25) (n := 16) (k := 16) part25_16 block25_16
+
+private theorem block26_00 : ProjectiveGradientIntegral.sumRange 16 (term 26) = some ⟨-893500903297, 819955132683⟩ := by decide +kernel
+private theorem part26_16 : ProjectiveGradientIntegral.sumRange 16 (term 26) = some ⟨-893500903297, 819955132683⟩ :=
+  block26_00
+private theorem block26_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 26 (16+j)) = some ⟨-1953226666720, 1610392853480⟩ := by decide +kernel
+theorem row26 : row 26 = some ⟨-2846727570017, 2430347986163⟩ :=
+  appendGradientBlock (f := term 26) (n := 16) (k := 16) part26_16 block26_16
+
+private theorem block27_00 : ProjectiveGradientIntegral.sumRange 16 (term 27) = some ⟨-752058360728, 859532548547⟩ := by decide +kernel
+private theorem part27_16 : ProjectiveGradientIntegral.sumRange 16 (term 27) = some ⟨-752058360728, 859532548547⟩ :=
+  block27_00
+private theorem block27_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 27 (16+j)) = some ⟨-1876436833498, 1655632283905⟩ := by decide +kernel
+theorem row27 : row 27 = some ⟨-2628495194226, 2515164832452⟩ :=
+  appendGradientBlock (f := term 27) (n := 16) (k := 16) part27_16 block27_16
+
+private theorem block28_00 : ProjectiveGradientIntegral.sumRange 16 (term 28) = some ⟨-631038635867, 872543754258⟩ := by decide +kernel
+private theorem part28_16 : ProjectiveGradientIntegral.sumRange 16 (term 28) = some ⟨-631038635867, 872543754258⟩ :=
+  block28_00
+private theorem block28_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 28 (16+j)) = some ⟨-1784293528050, 1676528251477⟩ := by decide +kernel
+theorem row28 : row 28 = some ⟨-2415332163917, 2549072005735⟩ :=
+  appendGradientBlock (f := term 28) (n := 16) (k := 16) part28_16 block28_16
+
+private theorem block29_00 : ProjectiveGradientIntegral.sumRange 16 (term 29) = some ⟨-533624334922, 862275282992⟩ := by decide +kernel
+private theorem part29_16 : ProjectiveGradientIntegral.sumRange 16 (term 29) = some ⟨-533624334922, 862275282992⟩ :=
+  block29_00
+private theorem block29_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 29 (16+j)) = some ⟨-1678934649926, 1672678477280⟩ := by decide +kernel
+theorem row29 : row 29 = some ⟨-2212558984848, 2534953760272⟩ :=
+  appendGradientBlock (f := term 29) (n := 16) (k := 16) part29_16 block29_16
+
+private theorem block30_00 : ProjectiveGradientIntegral.sumRange 16 (term 30) = some ⟨-521716639707, 985397004674⟩ := by decide +kernel
+private theorem part30_16 : ProjectiveGradientIntegral.sumRange 16 (term 30) = some ⟨-521716639707, 985397004674⟩ :=
+  block30_00
+private theorem block30_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 30 (16+j)) = some ⟨-1577074602174, 1648075360835⟩ := by decide +kernel
+theorem row30 : row 30 = some ⟨-2098791241881, 2633472365509⟩ :=
+  appendGradientBlock (f := term 30) (n := 16) (k := 16) part30_16 block30_16
+
+private theorem block31_00 : ProjectiveGradientIntegral.sumRange 16 (term 31) = some ⟨-452927055332, 726711215263⟩ := by decide +kernel
+private theorem part31_16 : ProjectiveGradientIntegral.sumRange 16 (term 31) = some ⟨-452927055332, 726711215263⟩ :=
+  block31_00
+private theorem block31_16 : ProjectiveGradientIntegral.sumRange 16 (fun j ↦ term 31 (16+j)) = some ⟨-1495380312201, 1634209233111⟩ := by decide +kernel
+theorem row31 : row 31 = some ⟨-1948307367533, 2360920448374⟩ :=
+  appendGradientBlock (f := term 31) (n := 16) (k := 16) part31_16 block31_16
+
 
 theorem sum00 : ProjectiveGradientIntegral.sumRange 0 row = some ⟨0, 0⟩ := rfl
 theorem sum01 : ProjectiveGradientIntegral.sumRange 1 row = some ⟨-292719411488, 114063571⟩ :=

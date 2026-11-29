@@ -145,125 +145,125 @@ structure Quadratures : Prop where
     (boxA 52 ⟨0, 0, (3163 / 40000), (6363 / 80000)⟩) (boxB 52 ⟨0, 0, (3163 / 40000), (6363 / 80000)⟩) = some ⟨-5267675757524, 167420205970323⟩
   l1d3i07b : ProjectiveGradientIntegral.check 52 32 false
     (boxA 52 ⟨0, 0, (6363 / 80000), (2 / 25)⟩) (boxB 52 ⟨0, 0, (6363 / 80000), (2 / 25)⟩) = some ⟨-5338195158634, 167097769640740⟩
-  p000 : CenteredProjective.check 52 20
+  p000 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band 0 (763 / 160000)).aMid) (rational 52 (band 0 (763 / 160000)).bMid) = some 5514847076197
-  p001 : CenteredProjective.check 52 16
+  p001 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (763 / 160000) (2289 / 320000)).aMid) (rational 52 (band (763 / 160000) (2289 / 320000)).bMid) = some 5719453335879
-  p002 : CenteredProjective.check 52 16
+  p002 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (2289 / 320000) (763 / 80000)).aMid) (rational 52 (band (2289 / 320000) (763 / 80000)).bMid) = some 5920253524660
-  p003 : CenteredProjective.check 52 16
+  p003 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (763 / 80000) (763 / 64000)).aMid) (rational 52 (band (763 / 80000) (763 / 64000)).bMid) = some 6115917512964
-  p004 : CenteredProjective.check 52 16
+  p004 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (763 / 64000) (2289 / 160000)).aMid) (rational 52 (band (763 / 64000) (2289 / 160000)).bMid) = some 6326098883357
-  p005 : CenteredProjective.check 52 16
+  p005 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (2289 / 160000) (5341 / 320000)).aMid) (rational 52 (band (2289 / 160000) (5341 / 320000)).bMid) = some 6532011277313
-  p006 : CenteredProjective.check 52 20
+  p006 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (5341 / 320000) (763 / 40000)).aMid) (rational 52 (band (5341 / 320000) (763 / 40000)).bMid) = some 6824390544699
-  p007 : CenteredProjective.check 52 20
+  p007 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (763 / 40000) (6867 / 320000)).aMid) (rational 52 (band (763 / 40000) (6867 / 320000)).bMid) = some 7031603567137
-  p008 : CenteredProjective.check 52 20
+  p008 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (6867 / 320000) (763 / 32000)).aMid) (rational 52 (band (6867 / 320000) (763 / 32000)).bMid) = some 7240918480332
-  p009 : CenteredProjective.check 52 24
+  p009 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (763 / 32000) (8393 / 320000)).aMid) (rational 52 (band (763 / 32000) (8393 / 320000)).bMid) = some 7481197195066
-  p010 : CenteredProjective.check 52 16
+  p010 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (8393 / 320000) (17549 / 640000)).aMid) (rational 52 (band (8393 / 320000) (17549 / 640000)).bMid) = some 7532719133135
-  p011 : CenteredProjective.check 52 16
+  p011 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (17549 / 640000) (2289 / 80000)).aMid) (rational 52 (band (17549 / 640000) (2289 / 80000)).bMid) = some 7650041103328
-  p012 : CenteredProjective.check 52 16
+  p012 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (2289 / 80000) (763 / 25600)).aMid) (rational 52 (band (2289 / 80000) (763 / 25600)).bMid) = some 7757986653917
-  p013 : CenteredProjective.check 52 16
+  p013 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (763 / 25600) (9919 / 320000)).aMid) (rational 52 (band (763 / 25600) (9919 / 320000)).bMid) = some 7867629453137
-  p014 : CenteredProjective.check 52 16
+  p014 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (9919 / 320000) (20601 / 640000)).aMid) (rational 52 (band (9919 / 320000) (20601 / 640000)).bMid) = some 7974922136007
-  p015 : CenteredProjective.check 52 20
+  p015 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (20601 / 640000) (5341 / 160000)).aMid) (rational 52 (band (20601 / 640000) (5341 / 160000)).bMid) = some 8149679756457
-  p016 : CenteredProjective.check 52 20
+  p016 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (5341 / 160000) (22127 / 640000)).aMid) (rational 52 (band (5341 / 160000) (22127 / 640000)).bMid) = some 8257478174941
-  p017 : CenteredProjective.check 52 20
+  p017 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (22127 / 640000) (2289 / 64000)).aMid) (rational 52 (band (22127 / 640000) (2289 / 64000)).bMid) = some 8368377230985
-  p018 : CenteredProjective.check 52 20
+  p018 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (2289 / 64000) (23653 / 640000)).aMid) (rational 52 (band (2289 / 64000) (23653 / 640000)).bMid) = some 8480517005377
-  p019 : CenteredProjective.check 52 20
+  p019 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (23653 / 640000) (763 / 20000)).aMid) (rational 52 (band (23653 / 640000) (763 / 20000)).bMid) = some 8591972959888
-  p020 : CenteredProjective.check 52 20
+  p020 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (763 / 20000) (25179 / 640000)).aMid) (rational 52 (band (763 / 20000) (25179 / 640000)).bMid) = some 8704034511537
-  p021 : CenteredProjective.check 52 20
+  p021 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (25179 / 640000) (12971 / 320000)).aMid) (rational 52 (band (25179 / 640000) (12971 / 320000)).bMid) = some 8822708133922
-  p022 : CenteredProjective.check 52 20
+  p022 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (12971 / 320000) (5341 / 128000)).aMid) (rational 52 (band (12971 / 320000) (5341 / 128000)).bMid) = some 8935416799001
-  p023 : CenteredProjective.check 52 20
+  p023 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (5341 / 128000) (6867 / 160000)).aMid) (rational 52 (band (5341 / 128000) (6867 / 160000)).bMid) = some 9047502200879
-  p024 : CenteredProjective.check 52 20
+  p024 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (6867 / 160000) (28231 / 640000)).aMid) (rational 52 (band (6867 / 160000) (28231 / 640000)).bMid) = some 9159881866219
-  p025 : CenteredProjective.check 52 20
+  p025 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (28231 / 640000) (14497 / 320000)).aMid) (rational 52 (band (28231 / 640000) (14497 / 320000)).bMid) = some 9274480311678
-  p026 : CenteredProjective.check 52 20
+  p026 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (14497 / 320000) (29757 / 640000)).aMid) (rational 52 (band (14497 / 320000) (29757 / 640000)).bMid) = some 9387627952214
-  p027 : CenteredProjective.check 52 24
+  p027 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (29757 / 640000) (763 / 16000)).aMid) (rational 52 (band (29757 / 640000) (763 / 16000)).bMid) = some 9533682624418
-  p028 : CenteredProjective.check 52 24
+  p028 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (763 / 16000) (31283 / 640000)).aMid) (rational 52 (band (763 / 16000) (31283 / 640000)).bMid) = some 9649684150851
-  p029 : CenteredProjective.check 52 24
+  p029 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (31283 / 640000) (16023 / 320000)).aMid) (rational 52 (band (31283 / 640000) (16023 / 320000)).bMid) = some 9764659077807
-  p030 : CenteredProjective.check 52 24
+  p030 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (16023 / 320000) (32809 / 640000)).aMid) (rational 52 (band (16023 / 320000) (32809 / 640000)).bMid) = some 9882163406713
-  p031 : CenteredProjective.check 52 24
+  p031 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (32809 / 640000) (8393 / 160000)).aMid) (rational 52 (band (32809 / 640000) (8393 / 160000)).bMid) = some 9997972437788
-  p032 : CenteredProjective.check 52 24
+  p032 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (8393 / 160000) (6867 / 128000)).aMid) (rational 52 (band (8393 / 160000) (6867 / 128000)).bMid) = some 10115371409881
-  p033 : CenteredProjective.check 52 24
+  p033 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (6867 / 128000) (17549 / 320000)).aMid) (rational 52 (band (6867 / 128000) (17549 / 320000)).bMid) = some 10232929100237
-  p034 : CenteredProjective.check 52 24
+  p034 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (17549 / 320000) (35861 / 640000)).aMid) (rational 52 (band (17549 / 320000) (35861 / 640000)).bMid) = some 10351216619136
-  p035 : CenteredProjective.check 52 24
+  p035 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (35861 / 640000) (2289 / 40000)).aMid) (rational 52 (band (35861 / 640000) (2289 / 40000)).bMid) = some 10468562711898
-  p036 : CenteredProjective.check 52 24
+  p036 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (2289 / 40000) (37387 / 640000)).aMid) (rational 52 (band (2289 / 40000) (37387 / 640000)).bMid) = some 10587631018862
-  p037 : CenteredProjective.check 52 24
+  p037 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (37387 / 640000) (763 / 12800)).aMid) (rational 52 (band (37387 / 640000) (763 / 12800)).bMid) = some 10706911422113
-  p038 : CenteredProjective.check 52 24
+  p038 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (763 / 12800) (38913 / 640000)).aMid) (rational 52 (band (763 / 12800) (38913 / 640000)).bMid) = some 10826916991756
-  p039 : CenteredProjective.check 52 24
+  p039 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 24 masks
     (rational 52 (band (38913 / 640000) (9919 / 160000)).aMid) (rational 52 (band (38913 / 640000) (9919 / 160000)).bMid) = some 10945769286977
-  p040 : CenteredProjective.check 52 20
+  p040 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (9919 / 160000) (40439 / 640000)).aMid) (rational 52 (band (9919 / 160000) (40439 / 640000)).bMid) = some 11041072432062
-  p041 : CenteredProjective.check 52 20
+  p041 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (40439 / 640000) (20601 / 320000)).aMid) (rational 52 (band (40439 / 640000) (20601 / 320000)).bMid) = some 11169622581346
-  p042 : CenteredProjective.check 52 20
+  p042 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (20601 / 320000) (8393 / 128000)).aMid) (rational 52 (band (20601 / 320000) (8393 / 128000)).bMid) = some 11290571291177
-  p043 : CenteredProjective.check 52 20
+  p043 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (8393 / 128000) (5341 / 80000)).aMid) (rational 52 (band (8393 / 128000) (5341 / 80000)).bMid) = some 11414245678842
-  p044 : CenteredProjective.check 52 20
+  p044 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (5341 / 80000) (43491 / 640000)).aMid) (rational 52 (band (5341 / 80000) (43491 / 640000)).bMid) = some 11535916542518
-  p045 : CenteredProjective.check 52 20
+  p045 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (43491 / 640000) (22127 / 320000)).aMid) (rational 52 (band (43491 / 640000) (22127 / 320000)).bMid) = some 11657820471444
-  p046 : CenteredProjective.check 52 20
+  p046 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (22127 / 320000) (45017 / 640000)).aMid) (rational 52 (band (22127 / 320000) (45017 / 640000)).bMid) = some 11782624812901
-  p047 : CenteredProjective.check 52 20
+  p047 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (45017 / 640000) (2289 / 32000)).aMid) (rational 52 (band (45017 / 640000) (2289 / 32000)).bMid) = some 11905232234500
-  p048 : CenteredProjective.check 52 20
+  p048 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (2289 / 32000) (46543 / 640000)).aMid) (rational 52 (band (2289 / 32000) (46543 / 640000)).bMid) = some 12028055071911
-  p049 : CenteredProjective.check 52 20
+  p049 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (46543 / 640000) (23653 / 320000)).aMid) (rational 52 (band (46543 / 640000) (23653 / 320000)).bMid) = some 12154018088760
-  p050 : CenteredProjective.check 52 20
+  p050 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 20 masks
     (rational 52 (band (23653 / 320000) (48069 / 640000)).aMid) (rational 52 (band (23653 / 320000) (48069 / 640000)).bMid) = some 12277528811999
-  p051 : CenteredProjective.check 52 16
+  p051 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (48069 / 640000) (763 / 10000)).aMid) (rational 52 (band (48069 / 640000) (763 / 10000)).bMid) = some 12337182116836
-  p052 : CenteredProjective.check 52 16
+  p052 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (763 / 10000) (6141 / 80000)).aMid) (rational 52 (band (763 / 10000) (6141 / 80000)).bMid) = some 12414816607859
-  p053 : CenteredProjective.check 52 16
+  p053 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (6141 / 80000) (3089 / 40000)).aMid) (rational 52 (band (6141 / 80000) (3089 / 40000)).bMid) = some 12446472280203
-  p054 : CenteredProjective.check 52 16
+  p054 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (3089 / 40000) (1243 / 16000)).aMid) (rational 52 (band (3089 / 40000) (1243 / 16000)).bMid) = some 12478055859486
-  p055 : CenteredProjective.check 52 16
+  p055 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (1243 / 16000) (1563 / 20000)).aMid) (rational 52 (band (1243 / 16000) (1563 / 20000)).bMid) = some 12509566785885
-  p056 : CenteredProjective.check 52 16
+  p056 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (1563 / 20000) (6289 / 80000)).aMid) (rational 52 (band (1563 / 20000) (6289 / 80000)).bMid) = some 12547137669530
-  p057 : CenteredProjective.check 52 16
+  p057 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (6289 / 80000) (3163 / 40000)).aMid) (rational 52 (band (6289 / 80000) (3163 / 40000)).bMid) = some 12578709804588
-  p058 : CenteredProjective.check 52 16
+  p058 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (3163 / 40000) (6363 / 80000)).aMid) (rational 52 (band (3163 / 40000) (6363 / 80000)).bMid) = some 12610207411106
-  p059 : CenteredProjective.check 52 16
+  p059 : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 16 masks
     (rational 52 (band (6363 / 80000) (2 / 25)).aMid) (rational 52 (band (6363 / 80000) (2 / 25)).bMid) = some 12641630640119
 
 theorem rect004 (h : Quadratures) : Bounded ⟨0, (1 / 50), 0, (1 / 50)⟩ :=

@@ -51,10 +51,12 @@ theorem bucketCheck_sound (i : Fin 512) (hc : bucketCheck i = true) :
     push_cast [average_cast, dyadic_cast, deficitLower] at hr
     linarith
 
-theorem volume_bound_of_checks
-    (edges : ∀ i : Fin 32, ∀ j : Fin 100, edgeSignCheck 128 64 i j 32 100 = true)
-    (bases : ∀ i : Fin 32, baselineSignCheck 128 64 i 32 = true)
-    (buckets : ∀ i : Fin 512, bucketCheck i = true)
+theorem volume_bound_of_hull_budget
+    (hull : ∀ (c : BalancedContacts 4 Space), 60849 / 100000 ≤ c.radius →
+      ∀ {hne : (clippedOuter c.radius (Set.range c.point)).Nonempty} (hR1 : c.radius ≤ 1),
+      259 / 625 < (47 * bodyVolume (clippedInnerBody c.radius (Set.range c.point) hne hR1) -
+        bodyVolume (clippedOuterBody c.radius (Set.range c.point) hne)) / 46 +
+        24 / 23 * averageReal c.totalDeficit)
     (hp : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → a+b ≤ 2/25 → pairLower a b ≤ Completion.F a b) :
     ConstantWidthVolumeBound := by
   apply unitWidthVolumeBound_iff.mp
@@ -78,16 +80,11 @@ theorem volume_bound_of_checks
     change ‖z‖ ≤ contact.radius
     rw [contact.radius_eq, ball.radius_eq]
     simpa only [hb, sub_zero] using norm_sub_le_enclosingRadius L ball.center hz
-  have hR0 : 0 ≤ c.radius := by linarith
   have hR1 : c.radius < 1 := by nlinarith [c.radius_sq_le (by decide)]
   have hA := (c.deficit_budget hcR).2.2.le
-  obtain ⟨i, hlo, hhi⟩ := radius_bucket_cover hcR (c.radius_sq_le (by decide))
-  have hcheck := bucketCheck_sound i (buckets i)
-  have hv := c.clipped_volume_ge_certified_bucket edges bases i hcheck.1 hlo hhi
-    (hne := hL.clippedOuter_nonempty hcontacts hball) hR0 hR1.le
+  have hv := hull c hcR (hne := hL.clippedOuter_nonempty hcontacts hball) hR1.le
   have hf := clipped_volume_ge_completion_sum c hL hcontacts hball hA hR1
   dsimp only at hf
-  have hmin := averageReal_mono (c.deficit_in_radius_bucket i hlo hhi).1
   have hsum : 3 * averageReal c.totalDeficit ≤
       ∑ j : Fin 3, Completion.F (pairEdgeBudget c j) (pairCrossBudget c j) := by
     have hbnd (j : Fin 3) := pair_rectangle_bounds c hA j
@@ -100,6 +97,21 @@ theorem volume_bound_of_checks
     have htotal := sum_pairEdgeBudget c
     simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero] at htotal ⊢
     linarith only [h 0, h (Fin.succ 0), h (Fin.succ (Fin.succ 0)), htotal]
-  linarith only [hv, hf, hsum, hmin, hcheck.2]
+  linarith only [hv, hf, hsum]
+
+theorem volume_bound_of_checks
+    (edges : ∀ i : Fin 32, ∀ j : Fin 100, edgeSignCheck 128 64 i j 32 100 = true)
+    (bases : ∀ i : Fin 32, baselineSignCheck 128 64 i 32 = true)
+    (buckets : ∀ i : Fin 512, bucketCheck i = true)
+    (hp : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → a+b ≤ 2/25 → pairLower a b ≤ Completion.F a b) :
+    ConstantWidthVolumeBound := by
+  apply volume_bound_of_hull_budget _ hp
+  intro c hcR hne hR1
+  obtain ⟨i, hlo, hhi⟩ := radius_bucket_cover hcR (c.radius_sq_le (by decide))
+  have hcheck := bucketCheck_sound i (buckets i)
+  have hv := c.clipped_volume_ge_certified_bucket edges bases i hcheck.1 hlo hhi
+    (hne := hne) (by linarith) hR1
+  have hmin := averageReal_mono (c.deficit_in_radius_bucket i hlo hhi).1
+  linarith only [hv, hmin, hcheck.2]
 
 end BlaschkeLebesgue.Certificates.CompletionBudget

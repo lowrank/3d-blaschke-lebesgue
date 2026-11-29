@@ -35,4 +35,12 @@ def grid (p n : ℕ) (par : Params Interval) : Option ℤ :=
 def check (p n : ℕ) (a b : Interval) : Option ℤ :=
   (paramsInterval p a b).bind fun par ↦ grid p n par
 
+/-- A skipped square contributes the lower bound zero, for any proposed mask. -/
+def maskedCell (p n : ℕ) (masks : Array ℕ) (par : Params Interval) (i j : ℕ) : Option ℤ :=
+  if (masks[i]?.getD 0).testBit j then cell p n par i j else some 0
+
+def maskedCheck (p n : ℕ) (masks : Array ℕ) (a b : Interval) : Option ℤ :=
+  (paramsInterval p a b).bind fun par ↦ ProjectivePointIntegral.sumRange n fun i ↦
+    ProjectivePointIntegral.sumRange n fun j ↦ maskedCell p n masks par i j
+
 end BlaschkeLebesgue.Certificates.CenteredProjective

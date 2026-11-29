@@ -118,6 +118,13 @@ def render_kernel(job, data):
     al, ah, bl, bh = job.box
     params = [interval(row) if point else jet(row) for row in data["params"]]
     rows = data["rows"]
+    if point:
+        masks = [sum(1 << j for j, value in enumerate(row) if value > 0) for row in data["cells"]]
+        mask_def = "def masks : Array ℕ := #[" + ", ".join(map(str, masks)) + "]\n\n"
+    else:
+        mask_def = ""
+    cell = f"{checker}.maskedCell 52 {n} masks" if point else f"{checker}.cell 52 {n}"
+    check = f"{checker}.maskedCheck 52 {n} masks" if point else f"{checker}.check 52 {n}"
     if len(params) != 4 or len(rows) != n:
         raise ValueError(f"Malformed proposal for {name}")
     body = [module_header([f"{CERT}.DiagonalNumerics"], ns, "Kernel-checked quadrature rows.",
@@ -127,10 +134,34 @@ def render_kernel(job, data):
             f"def b : Interval := {rational_interval(bl, bh)}\n",
             f"def params : Params {'Interval' if point else 'Jet'} := {interval(params)}\n\n",
             f"theorem parameters_checked : {param_fn} 52 {direction}a b = some params := by decide +kernel\n\n",
-            f"def row (i : ℕ) : Option {'ℤ' if point else 'Interval'} :=\n",
-            f"  {integral}.sumRange {n} fun j ↦ {checker}.cell 52 {n} params i j\n\n"]
-    for i, value in enumerate(rows):
-        body.append(f"theorem row{i:02d} : row {i} = some {fmt(value)} := by decide +kernel\n")
+            mask_def,
+            f"def term (i j : ℕ) : Option {'ℤ' if point else 'Interval'} := {cell} params i j\n\n",
+            f"def row (i : ℕ) : Option {'ℤ' if point else 'Interval'} := {integral}.sumRange {n} (term i)\n\n"]
+    width = 8 if point else 16
+    append = "appendPointBlock" if point else "appendGradientBlock"
+    for i, cells in enumerate(data["cells"]):
+        if len(cells) != n:
+            raise ValueError(f"Malformed cell row {i} of {name}")
+        prefix = 0 if point else (0, 0)
+        for start in range(0, n, width):
+            block = cells[start:start+width]
+            total = sum(block) if point else tuple(map(sum, zip(*block, strict=True)))
+            prefix = prefix+total if point else tuple(x+y for x, y in zip(prefix, total, strict=True))
+            length = len(block)
+            function = f"(fun j ↦ term {i} ({start}+j))" if start else f"(term {i})"
+            leaf = f"block{i:02d}_{start:02d}"
+            body.append(f"private theorem {leaf} : {integral}.sumRange {length} {function} = "
+                        f"some {fmt(total)} := by decide +kernel\n")
+            partial = f"part{i:02d}_{start+length:02d}"
+            final = start+length == n
+            declaration = f"theorem row{i:02d} : row {i}" if final else (
+                f"private theorem {partial} : {integral}.sumRange {start+length} (term {i})")
+            proof = leaf if start == 0 else (
+                f"{append} (f := term {i}) (n := {start}) (k := {length}) part{i:02d}_{start:02d} {leaf}")
+            body.append(f"{declaration} = some {fmt(prefix)} :=\n  {proof}\n")
+        if fmt(prefix) != fmt(rows[i]):
+            raise ValueError(f"Cell totals disagree with row {i} of {name}")
+        body.append("\n")
     prefix = 0 if point else (0, 0)
     body.append(f"\ntheorem sum00 : {integral}.sumRange 0 row = some {fmt(prefix)} := rfl\n")
     addition = "addPointRow" if point else "addGradientRow"
@@ -139,7 +170,7 @@ def render_kernel(job, data):
         body.append(f"theorem sum{i+1:02d} : {integral}.sumRange {i+1} row = some {fmt(prefix)} :=\n"
                     f"  {addition} (n := {i}) (f := row) sum{i:02d} row{i:02d}\n")
     body.extend([f"\ndef result : {'ℤ' if point else 'Interval'} := {fmt(prefix)}\n",
-                 f"\ntheorem checked : {checker}.check 52 {n} {direction}a b = some result :=\n",
+                 f"\ntheorem checked : {check} {direction}a b = some result :=\n",
                  f"  Option.bind_eq_some_iff.2 ⟨params, parameters_checked, sum{n:02d}⟩\n", end(ns)])
     return "".join(body)
 
@@ -174,7 +205,7 @@ def analytic_inputs(cover, jobs, values):
         else:
             a, b = (f"(box{axis} 52 {box})" for axis in "AB")
         if job.axis == "p":
-            checker = f"CenteredProjective.check 52 {job.size}"
+            checker = f"CenteredProjective.maskedCheck 52 {job.size}"
         else:
             direction = "true" if job.axis == "a" else "false"
             checker = f"ProjectiveGradientIntegral.check 52 {job.size} {direction}"
@@ -189,7 +220,8 @@ def render_cover(cover, jobs, inputs):
             "/-- The quadrature equalities used in this cover. -/\nstructure Quadratures : Prop where\n"]
     for job in jobs:
         checker, a, b, value = inputs[job.name]
-        body.append(f"  {job.name.lower()} : {checker}\n    {a} {b} = some {value}\n")
+        statement = f"∃ masks : Array ℕ, {checker} masks" if job.axis == "p" else checker
+        body.append(f"  {job.name.lower()} : {statement}\n    {a} {b} = some {value}\n")
     body.append("\n")
     # Prove internal rectangles as we traverse the bisection tree. Each child is
     # checked against its parent's midpoint, independently of the plan.
@@ -292,10 +324,14 @@ def render_assembly(jobs, inputs):
             "theorem quadratures : Quadratures where\n"]
     for job in jobs:
         checker, a, b, _ = inputs[job.name]
+        conclusion = f"(congrArg₂ ({checker}) ha hb).trans {job.name}.checked"
+        if job.axis == "p":
+            conclusion = (f"⟨{job.name}.masks, (congrArg₂ ({checker} {job.name}.masks) ha hb).trans "
+                          f"{job.name}.checked⟩")
         body.append(f"  {job.name.lower()} := by\n"
                     f"    have ha : {a} = {job.name}.a := by decide +kernel\n"
                     f"    have hb : {b} = {job.name}.b := by decide +kernel\n"
-                    f"    exact (congrArg₂ ({checker}) ha hb).trans {job.name}.checked\n")
+                    f"    exact {conclusion}\n")
     body.append(end(ns))
     return "".join(body)
 

@@ -40,7 +40,7 @@ theorem anchor_domain {b : ℝ} (hhi : b ≤ 2/25) :
   · simpa only [max_eq_left hm, zero_add] using hhi
 
 theorem uniform_line {l r : ℚ} {n : ℕ} {v : ℤ} (hl : 0 ≤ l) (hr : r ≤ 2/25) (hn : 0<n)
-    (hc : CenteredProjective.check 52 n (boxA 52 (band l r)) (boxB 52 (band l r)) = some v)
+    (hc : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 n masks (boxA 52 (band l r)) (boxB 52 (band l r)) = some v)
     (hv : height+slope*r ≤ ratValue 52 v) : LineBound l r := by
   intro b hb
   have hb0 := ((Rat.cast_nonneg (K := ℝ)).2 hl).trans hb.1
@@ -49,7 +49,8 @@ theorem uniform_line {l r : ℚ} {n : ℕ} {v : ℤ} (hl : 0 ≤ l) (hr : r ≤ 
   have hmem := anchor_mem hb
   have hchi := Completion.obliquity_abs_lt_one_of_total_lt_one hb0 (by linarith : anchor b+b<1)
   rw [Completion.F_eq_fixedSquareIntegral ha0 hb0 hab]
-  have h := CenteredProjective.check_sound hc hn
+  obtain ⟨masks, hmask⟩ := hc
+  have h := CenteredProjective.maskedCheck_sound hmask hn
     (boxA_contains (q := band l r) ⟨hmem.1,hmem.2.1⟩) (boxB_contains (q := band l r) hb) ha0 hchi
   have hq := le_value hv
   push_cast at hq
@@ -116,7 +117,7 @@ theorem centered_line {l r : ℚ} {n : ℕ} {v : ℤ} {sa sb : Interval}
     (hl : 0 ≤ l) (hr : r ≤ 2/25)
     (side : r ≤ pivot ∨ pivot ≤ l) (hbox : (band l r).domainCheck = true) (hn : 0<n)
     (ha : AxisBounds (band l r) true sa) (hb : AxisBounds (band l r) false sb)
-    (hc : CenteredProjective.check 52 n (rational 52 (band l r).aMid)
+    (hc : ∃ masks : Array ℕ, CenteredProjective.maskedCheck 52 n masks (rational 52 (band l r).aMid)
       (rational 52 (band l r).bMid) = some v)
     (hm : height+slope*(band l r).bMid +
       error (band l r) sa sb (if r ≤ pivot then slope+tilt else slope) < ratValue 52 v) :
@@ -128,7 +129,8 @@ theorem centered_line {l r : ℚ} {n : ℕ} {v : ℤ} {sa sb : Interval}
   have hh := (center_mem hbox)
   have hd := domain_extended hbox hh
   have hchi := Completion.obliquity_abs_lt_one_of_total_lt_one (a := (q.aMid : ℝ)) hd.2.1 (by linarith [hd.2.2])
-  have hval := CenteredProjective.check_sound hc hn (rational_contains 52 _) (rational_contains 52 _) hd.1 hchi
+  obtain ⟨masks, hmask⟩ := hc
+  have hval := CenteredProjective.maskedCheck_sound hmask hn (rational_contains 52 _) (rational_contains 52 _) hd.1 hchi
   have hha : (0 : ℝ) ≤ (q.aHalf : ℝ) := by
     apply (Rat.cast_nonneg (K := ℝ)).2
     exact div_nonneg (sub_nonneg.mpr (of_decide_eq_true hbox).2.1) (by norm_num)

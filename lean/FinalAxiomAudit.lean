@@ -22,9 +22,9 @@ run_cmd do
       checked := checked + 1
   for name in #[``BlaschkeLebesgue.constantWidthVolumeBound,
       ``BlaschkeLebesgue.constantWidth_volume_gt,
-      ``BlaschkeLebesgue.Certificates.ClippedHull.all_edge_checks,
-      ``BlaschkeLebesgue.Certificates.ClippedHull.all_baseline_checks,
-      ``BlaschkeLebesgue.Certificates.CompletionBudget.all_bucket_checks,
+      ``BlaschkeLebesgue.Certificates.ShortHull.allEdges,
+      ``BlaschkeLebesgue.Certificates.ShortHull.allBaselines,
+      ``BlaschkeLebesgue.Certificates.ShortHull.allRadii,
       ``BlaschkeLebesgue.Certificates.DiagonalCover.quadratures,
       ``BlaschkeLebesgue.Certificates.DiagonalCover.pairLower] do
     unless env.contains name do

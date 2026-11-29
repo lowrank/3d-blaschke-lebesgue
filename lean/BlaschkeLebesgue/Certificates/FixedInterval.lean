@@ -101,8 +101,67 @@ theorem contains_sub {I J : Interval} {p : ℕ} {x y : ℝ} (hx : I.Contains p x
     (sub I J).Contains p (x - y) := by
   simpa only [sub, sub_eq_add_neg] using contains_add hx (contains_neg hy)
 
+private theorem scaled_eq (p : ℕ) (a b : ℤ) :
+    scaled p a b = ⟨floorDiv a (scale p), ceilDiv b (scale p)⟩ := by
+  simp [scaled, Int.shiftRight_eq_div_pow, ceilDiv, floorDiv, scale]
+
+/-- The sign-specific corner rule agrees with the four-corner rule on every input. -/
+theorem mul_eq_spec (p : ℕ) (I J : Interval) : mul p I J = mulSpec p I J := by
+  rcases I with ⟨a,b⟩
+  rcases J with ⟨c,d⟩
+  unfold mul
+  simp only
+  split
+  next h =>
+    obtain ⟨rfl,rfl⟩ : a = 0 ∧ b = 0 := by simpa using h
+    simp [mulSpec, floorDiv, ceilDiv]
+  split
+  next h =>
+    obtain ⟨rfl,rfl⟩ : c = 0 ∧ d = 0 := by simpa using h
+    simp [mulSpec, floorDiv, ceilDiv]
+  split
+  · rfl
+  next well =>
+    have hab : a ≤ b := by simp at well; omega
+    have hcd : c ≤ d := by simp at well; omega
+    have ca : 0 ≤ c → a*c ≤ b*c := mul_le_mul_of_nonneg_right hab
+    have ca' : c ≤ 0 → b*c ≤ a*c := mul_le_mul_of_nonpos_right hab
+    have da : 0 ≤ d → a*d ≤ b*d := mul_le_mul_of_nonneg_right hab
+    have da' : d ≤ 0 → b*d ≤ a*d := mul_le_mul_of_nonpos_right hab
+    have ac : 0 ≤ a → a*c ≤ a*d := mul_le_mul_of_nonneg_left hcd
+    have ac' : a ≤ 0 → a*d ≤ a*c := mul_le_mul_of_nonpos_left hcd
+    have bc : 0 ≤ b → b*c ≤ b*d := mul_le_mul_of_nonneg_left hcd
+    have bc' : b ≤ 0 → b*d ≤ b*c := mul_le_mul_of_nonpos_left hcd
+    unfold mulSpec
+    rw [← scaled_eq]
+    split_ifs
+    all_goals
+      apply congrArg₂ (scaled p)
+      all_goals
+        apply le_antisymm <;> simp only [le_min_iff, min_le_iff, le_max_iff, max_le_iff] <;> omega
+
+private theorem mul_self_nonneg (p : ℕ) (a b : ℤ) (ha : 0 ≤ a) (hab : a ≤ b) :
+    mul p ⟨a,b⟩ ⟨a,b⟩ = scaled p (a*a) (b*b) := by
+  by_cases h : a = 0 ∧ b = 0
+  · obtain ⟨rfl,rfl⟩ := h
+    simp [mul, scaled, Int.shiftRight_eq_div_pow]
+  · simp [mul, h, not_lt.mpr hab, ha]
+
+theorem sq_eq_spec (p : ℕ) (I : Interval) : sq p I = sqSpec p I := by
+  rcases I with ⟨a,b⟩
+  by_cases hw : b < a
+  · simp [sq, hw]
+  have hab := le_of_not_gt hw
+  by_cases ha : 0 ≤ a
+  · simpa only [sq, sqSpec, hw, ite_false, ha, ite_true] using (mul_self_nonneg p a b ha hab).symm
+  by_cases hb : b ≤ 0
+  · simpa only [sq, sqSpec, hw, ite_false, ha, hb, ite_true, neg, neg_mul_neg] using
+      (mul_self_nonneg p (-b) (-a) (neg_nonneg.mpr hb) (neg_le_neg hab)).symm
+  simp [sq, sqSpec, hw, ha, hb, scaled_eq, floorDiv]
+
 theorem contains_mul {I J : Interval} {p : ℕ} {x y : ℝ} (hx : I.Contains p x) (hy : J.Contains p y) :
     (mul p I J).Contains p (x * y) := by
+  rw [mul_eq_spec]
   have hS := scale_real_pos p
   have hx' : (I.lo : ℝ) ≤ x * (scale p : ℝ) ∧ x * (scale p : ℝ) ≤ (I.hi : ℝ) :=
     ⟨(div_le_iff₀ hS).1 hx.1, (le_div_iff₀ hS).1 hx.2⟩
@@ -153,7 +212,8 @@ theorem contains_sqrt {I : Interval} {p : ℕ} {x : ℝ} (hx : I.Contains p x) (
 /-- Squaring an interval crossing zero has exact lower endpoint zero. -/
 theorem contains_sq {I : Interval} {p : ℕ} {x : ℝ} (hx : I.Contains p x) :
     (sq p I).Contains p (x ^ 2) := by
-  unfold sq
+  rw [sq_eq_spec]
+  unfold sqSpec
   split_ifs
   · simpa only [pow_two] using contains_mul hx hx
   · simpa only [mul_neg, neg_mul, neg_neg, pow_two] using contains_mul (contains_neg hx) (contains_neg hx)

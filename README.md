@@ -12,8 +12,10 @@ See the [verification record](lean/README.md) for the exact statement,
 successful certificate runs and reproduction commands. There are no remaining
 proof obligations or certificate assumptions in the final theorem.
 
-The current Lean proof uses 81,584 projective quadrature cells. The original
-affine certificate used 3,811,200. Both support the same strict volume bound.
+The current Lean proof evaluates 79,973 projective quadrature cells. The original
+affine certificate used 3,811,200. Adaptive subdivisions also reduce the
+clipped-hull checks from 3,200 to 1,403 derivative rectangles and from 512 to
+225 radius intervals. Both proofs give the same strict volume bound.
 [Derivation of the shorter certificate](lean/README.md#shorter-completion-certificate)
 
 The [Palomar challenge](lean/Challenge.lean) states the volume bound independently

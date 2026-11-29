@@ -6,7 +6,7 @@
 #undef main
 #include <sstream>
 
-I centered_row(I a, I b, int n, int i) {
+I centered_row(I a, I b, int n, int i, std::vector<I>* cells = nullptr) {
   auto pi = pars<I>(a, b);
   Params<J> pj{J(pi.ra), J(pi.w), J(pi.c), J(pi.T)};
   I total(0), half = I::rat(1, 2*n), errorFactor = sq(half)/I(6);
@@ -25,12 +25,14 @@ I centered_row(I a, I b, int n, int i) {
     I error = I::raw(absmax(box.V.dd[0]), absmax(box.V.dd[0])) +
       I::raw(absmax(box.V.dd[1]), absmax(box.V.dd[1]));
     I value = mid.V-errorFactor*error;
-    total = total + pos(I::raw(value.l,value.l))*area;
+    I contribution = pos(I::raw(value.l,value.l))*area;
+    if (cells) (*cells)[j] = contribution;
+    total = total + contribution;
   }
   return total;
 }
 
-std::array<I,2> gradient_row(I a, I b, int n, int i) {
+std::array<I,2> gradient_row(I a, I b, int n, int i, std::vector<I>* cells = nullptr, int axis = 0) {
   auto p = pars<J>(J::var(a,0), J::var(b,1));
   std::array<I,2> total{I(0), I(0)};
   I area = I::rat(1, i64(n)*n);
@@ -40,8 +42,11 @@ std::array<I,2> gradient_row(I a, I b, int n, int i) {
     auto box = integrand<J>(p, J(u), J(v));
     if (box.G.v.h <= 0 || box.D.v.h <= 0) continue;
     bool active = box.G.v.l > 0 && box.D.v.l > 0;
-    for (int k = 0; k < 2; ++k)
-      total[k] = total[k] + (active ? box.V.d[k] : hullzero(box.V.d[k]))*area;
+    for (int k = 0; k < 2; ++k) {
+      I contribution = (active ? box.V.d[k] : hullzero(box.V.d[k]))*area;
+      if (cells && k == axis) (*cells)[j] = contribution;
+      total[k] = total[k] + contribution;
+    }
   }
   return total;
 }
@@ -81,10 +86,25 @@ void propose_intervals() {
       }
     }
     std::cout << "],\"rows\":[";
+    std::vector<std::vector<I>> cells(n, std::vector<I>(n, I(0)));
     for (int i = 0; i < n; ++i) {
       if (i) std::cout << ',';
-      if (kind == 'p') std::cout << centered_row(a, b, n, i).l;
-      else print_interval(gradient_row(a, b, n, i)[kind == 'a' ? 0 : 1]);
+      if (kind == 'p') std::cout << centered_row(a, b, n, i, &cells[i]).l;
+      else {
+        int axis = kind == 'a' ? 0 : 1;
+        print_interval(gradient_row(a, b, n, i, &cells[i], axis)[axis]);
+      }
+    }
+    std::cout << "],\"cells\":[";
+    for (int i = 0; i < n; ++i) {
+      if (i) std::cout << ',';
+      std::cout << '[';
+      for (int j = 0; j < n; ++j) {
+        if (j) std::cout << ',';
+        if (kind == 'p') std::cout << cells[i][j].l;
+        else print_interval(cells[i][j]);
+      }
+      std::cout << ']';
     }
     std::cout << "]}\n";
   }

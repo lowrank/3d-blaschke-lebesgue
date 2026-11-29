@@ -62,11 +62,9 @@ jobs:
           retention-days: 7
           path: |
             lean/.lake/build/lib/lean/BlaschkeLebesgue/Certificates/Generated/DiagonalKernel/*
-            lean/.lake/build/lib/lean/BlaschkeLebesgue/Certificates/Generated/DiagonalBuckets/*
-            lean/.lake/build/lib/lean/BlaschkeLebesgue/Certificates/Generated/ClippedHullKernel/*
+            lean/.lake/build/lib/lean/BlaschkeLebesgue/Certificates/Generated/ShortHullKernel/*
             lean/.lake/build/ir/BlaschkeLebesgue/Certificates/Generated/DiagonalKernel/*
-            lean/.lake/build/ir/BlaschkeLebesgue/Certificates/Generated/DiagonalBuckets/*
-            lean/.lake/build/ir/BlaschkeLebesgue/Certificates/Generated/ClippedHullKernel/*
+            lean/.lake/build/ir/BlaschkeLebesgue/Certificates/Generated/ShortHullKernel/*
 
   final:
     needs: kernel
@@ -91,8 +89,10 @@ jobs:
         run: |
           gh run download "$GITHUB_RUN_ID" --pattern 'diagonal-shard-*' --dir .final-artifacts
           python3 lean/scripts/restore_hull_artifacts.py .final-artifacts/diagonal-shard-*
-      - name: Reproduce the quadrature proposals
-        run: python3 lean/scripts/generate_diagonal.py --check
+      - name: Reproduce the quadrature proposals and hull subdivision
+        run: |
+          python3 lean/scripts/generate_diagonal.py --check
+          python3 lean/scripts/generate_short_hull.py --check
       - name: Compile the unconditional theorem and audit every project axiom
         run: python3 lean/scripts/assemble_final.py --restored
       - name: Preserve the checked final library
