@@ -56,14 +56,14 @@ jobs:
         run: python3 lean/scripts/assemble_final.py --shard ${{ matrix.shard }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: diagonal-shard-${{ matrix.shard }}
+          name: pair-chord-shard-${{ matrix.shard }}
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
           path: |
-            lean/.lake/build/lib/lean/BlaschkeLebesgue/Certificates/Generated/DiagonalKernel/*
+            lean/.lake/build/lib/lean/BlaschkeLebesgue/Certificates/Generated/PairChordKernel/*
             lean/.lake/build/lib/lean/BlaschkeLebesgue/Certificates/Generated/ShortHullKernel/*
-            lean/.lake/build/ir/BlaschkeLebesgue/Certificates/Generated/DiagonalKernel/*
+            lean/.lake/build/ir/BlaschkeLebesgue/Certificates/Generated/PairChordKernel/*
             lean/.lake/build/ir/BlaschkeLebesgue/Certificates/Generated/ShortHullKernel/*
 
   final:
@@ -87,11 +87,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "$GITHUB_RUN_ID" --pattern 'diagonal-shard-*' --dir .final-artifacts
-          python3 lean/scripts/restore_hull_artifacts.py .final-artifacts/diagonal-shard-*
+          gh run download "$GITHUB_RUN_ID" --pattern 'pair-chord-shard-*' --dir .final-artifacts
+          python3 lean/scripts/restore_hull_artifacts.py .final-artifacts/pair-chord-shard-*
       - name: Reproduce the quadrature proposals and hull subdivision
         run: |
-          python3 lean/scripts/generate_diagonal.py --check
+          python3 lean/scripts/generate_pair_chord.py --check
           python3 lean/scripts/generate_short_hull.py --check
       - name: Compile the unconditional theorem and audit every project axiom
         run: python3 lean/scripts/assemble_final.py --restored

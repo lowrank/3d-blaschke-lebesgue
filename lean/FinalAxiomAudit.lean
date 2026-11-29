@@ -25,8 +25,8 @@ run_cmd do
       ``BlaschkeLebesgue.Certificates.ShortHull.allEdges,
       ``BlaschkeLebesgue.Certificates.ShortHull.allBaselines,
       ``BlaschkeLebesgue.Certificates.ShortHull.allRadii,
-      ``BlaschkeLebesgue.Certificates.DiagonalCover.quadratures,
-      ``BlaschkeLebesgue.Certificates.DiagonalCover.pairLower] do
+      ``BlaschkeLebesgue.Certificates.PairChord.Cover.quadratures,
+      ``BlaschkeLebesgue.Certificates.PairChord.Cover.pairLower] do
     unless env.contains name do
       throwError "Missing final endpoint {name}"
   logInfo m!"Final unconditional axiom audit passed for {checked} project declarations."

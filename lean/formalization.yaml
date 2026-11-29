@@ -42,16 +42,17 @@ automation:
         Python generators and C++ interval computations supply certificate
         data. Lean checks the radial candidates in blocks, proves their sums
         compose, and verifies the final rational comparisons with norm_num.
-        The completion estimate uses 60 intervals on a line and one-sided
-        secant bounds to cover the parameter triangle. Lean recomputes the
-        23,728 point cells and 57,856 directional derivative cells.
+        The completion estimate interpolates in total edge deficit and edge
+        proportion. Lean checks four corner values and rigorous spatial and
+        parameter derivative bounds on 8,344 retained squares in 40 grids.
+        Nonnegativity covers the remaining squares and one whole rectangle.
 fidelity:
   divergences: >-
     The source includes nonempty interior in its definition of convex body.
     The Lean theorem states that hypothesis explicitly alongside Mathlib's
     ConvexBody. The coefficient, strict inequality and range of widths agree.
-    The proof uses cancellation of the three opposite-edge corrections and a
-    diagonal certificate to discharge the large-radius completion estimate.
+    The proof uses cancellation of the three opposite-edge corrections and four-corner
+    interpolation to discharge the large-radius completion estimate.
 review:
   status: self-assessed
   notes: >-
@@ -61,6 +62,8 @@ review:
     NanoDa and leanchecker independently replayed all eight revised radial rows.
     The first diagonal revision (d74d716) built locally from all 16 CI arithmetic
     shards and passed the final axiom audit on 18,141 project declarations.
+    GitHub CI run 46316299775 compiled the subsequent diagonal revision
+    (4c94652) and audited 16,296 project declarations.
     The repository reports no independent peer review.
 alignment:
   namespace: BlaschkeLebesgue

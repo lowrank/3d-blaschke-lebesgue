@@ -51,7 +51,7 @@ def artifact_cache():
 def restore(source):
     cache = artifact_cache()
     count = 0
-    for kind in ['ClippedHullKernel', 'ClippedHullSecantKernel', 'DiagonalKernel', 'DiagonalBuckets', 'ShortHullKernel']:
+    for kind in ['ClippedHullKernel', 'ClippedHullSecantKernel', 'DiagonalKernel', 'DiagonalBuckets', 'PairChordKernel', 'ShortHullKernel']:
         folder = source / 'lib/lean/BlaschkeLebesgue/Certificates/Generated' / kind
         for trace in sorted(folder.glob('*.trace')):
             stem = trace.stem

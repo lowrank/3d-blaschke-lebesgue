@@ -41,27 +41,33 @@ when the three completion integrals are added. Each of the 225 radius
 intervals checks the resulting lower bound against the required volume
 `259/625`. [Volume assembly](BlaschkeLebesgue/Certificates/CompletionBudgetSoundness.lean)
 
-For one pair with parameters `a,b`, the integral is evaluated on the line
-`a = max(0, 763/10000 − b)`. Sixty intervals in `b` cover that line.
-Directional secant bounds on 41 rectangles extend the estimate horizontally.
-Sixteen shared derivative boxes control the error between sampled line
-points. The analytic proof covers the entire closed parameter triangle,
-including both sides of the line and the endpoints.
-[Line bound](BlaschkeLebesgue/Certificates/DiagonalLine.lean) ·
-[Extension to the triangle](BlaschkeLebesgue/Certificates/DiagonalCompletion.lean)
+For one pair of opposite edges, write `a = A(1−t)` and `b = At`, where
+`A = a+b` and `0 ≤ t ≤ 1`. The two expressions in the target lower bound
+are bilinear in `A,t`. They meet at `A = 503/6650`. Bisection on each side
+gives 41 rectangles. Nonnegativity covers one whole rectangle. On each of
+the remaining 40, the proof bounds the integral by interpolating between
+four corner values. [Parameter cover](BlaschkeLebesgue/Certificates/PairChordCover.lean)
 
-| Projective quadrature | Original affine certificate | Diagonal certificate |
-| --- | ---: | ---: |
-| Point cells evaluated | 568,064 | 22,117 |
-| Directional derivative cells | 3,243,136 | 57,856 |
-| Total evaluated | 3,811,200 | 79,973 |
+For a function with second derivative at most `M ≥ 0` on an interval of
+width `d`, its chord exceeds the function by at most `M d²/8`. The proof
+applies this inequality in each parameter and adds the two errors. On
+each retained spatial square, the activation inequalities hold everywhere,
+so the spatial midpoint rule and all parameter derivatives apply to the
+same smooth density. Nonnegativity bounds the other squares by zero.
+[Interpolation inequality](BlaschkeLebesgue/Certificates/ParameterChord.lean) ·
+[Integral bound on each square](BlaschkeLebesgue/Certificates/PairChordCell.lean)
 
-The 60 point grids contain 23,728 squares. The integrand is nonnegative on
-every square, so 1,611 of them contribute the rigorous lower bound zero
-without any interval evaluation. The remaining 22,117 squares use the
-second-derivative estimate. The kernel checks at most eight point cells or
-sixteen gradient cells per arithmetic lemma. The sums are then assembled by
-exact integer addition. [Point quadrature](BlaschkeLebesgue/Certificates/CenteredPointIntegral.lean)
+| Completion certificate | Spatial squares evaluated |
+| --- | ---: |
+| Original affine bound | 3,811,200 |
+| Diagonal bound with directional derivatives | 79,973 |
+| Four-corner interpolation | 8,344 |
+
+The 40 grids contain 10,697 spatial squares in total. On the 8,344
+retained squares Lean evaluates four corner densities and rigorous bounds
+on the spatial and parameter second derivatives. Each arithmetic lemma
+covers at most four spatial squares. Every row sum uses exact integer
+addition. The work per retained square differs across the three methods.
 
 For the clipped hull, 1,403 derivative rectangles and 225 radius intervals
 cover the full domain. The previous uniform subdivisions used 3,200 and 512.
@@ -72,7 +78,7 @@ series parameters 10 for the edge derivatives and 8 for the radii and the
 
 Every parameter, quadrature row and rational acceptance inequality has a Lean
 kernel proof. The original manuscript certificate remains available in
-`Generated/ProjectiveSuite.lean`. Run `python3 scripts/generate_diagonal.py --check`
+`Generated/ProjectiveSuite.lean`. Run `python3 scripts/generate_pair_chord.py --check`
 from the Lean project to reproduce the subdivisions, integer proposals and
 corresponding Lean sources. Run `python3 scripts/generate_short_hull.py --check`
 to reproduce the adaptive hull certificate.
@@ -180,7 +186,8 @@ From this directory:
 lake exe cache get
 lake build
 lake env lean AxiomAudit.lean
-python3 scripts/generate_diagonal.py --check
+python3 scripts/generate_pair_chord.py --check
+python3 scripts/generate_short_hull.py --check
 python3 scripts/generate_radial.py --check
 python3 scripts/generate_projective_cover.py --check
 python3 scripts/generate_centered_first.py --check
@@ -1656,8 +1663,8 @@ Solution, then runs the complete axiom audit. Its `--restored` option builds the
 Lake to verify that all transferred modules are current. To audit an existing
 checked build, run `lake env lean FinalAxiomAudit.lean` from `lean/`.
 
-The **Complete unconditional Lean theorem** workflow computes the 125
-quadratures and the adaptive hull certificate on 16 runners. The
+The **Complete unconditional Lean theorem** workflow computes the 40
+four-corner quadratures and the adaptive hull certificate on 16 runners. The
 assembly job restores those modules from the same workflow run and builds
 the unconditional theorem. The public Palomar workflow separately rebuilds
 the submitted source and replays the selected theorem.

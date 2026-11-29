@@ -5,7 +5,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from generate_diagonal import grids
+from generate_pair_chord import grids
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATED = "BlaschkeLebesgue.Certificates.Generated"
@@ -17,14 +17,14 @@ def run(*args):
 
 
 def certificate_shards():
-    cover = json.loads((ROOT / "data/diagonal_cover.json").read_text())
-    jobs = sorted(grids(cover), key=lambda j: j.size**2 * (3 if j.axis == "p" else 1), reverse=True)
+    cover = json.loads((ROOT / "data/pair_chord_cover.json").read_text())
+    jobs = sorted(grids(cover), key=lambda j: j.size**2, reverse=True)
     shards = [[] for _ in range(SHARDS)]
     weights = [0]*SHARDS
     for job in jobs:
         i = min(range(SHARDS), key=weights.__getitem__)
-        shards[i].append(f"{GENERATED}.DiagonalKernel.{job.name}")
-        weights[i] += job.size**2 * (3 if job.axis == "p" else 1)
+        shards[i].append(f"{GENERATED}.PairChordKernel.{job.name}")
+        weights[i] += job.size**2
     for i, shard in enumerate(shards):
         shard.append(f"{GENERATED}.ShortHullKernel.Strip{i:02d}")
     return shards
@@ -44,7 +44,7 @@ def main():
     if args.restored:
         # The shard artifacts carry the expensive leaves. Build their small
         # shared imports before asking Lake to verify every transferred trace.
-        run("lake", "build", "BlaschkeLebesgue.Certificates.DiagonalNumerics",
+        run("lake", "build", "BlaschkeLebesgue.Certificates.PairChordComputation",
             "BlaschkeLebesgue.Certificates.ShortHullComputation")
         run("lake", "--no-build", "build", *(module for shard in certificate_shards() for module in shard))
     run("lake", "build", "BlaschkeLebesgue", "Challenge", "Solution")
