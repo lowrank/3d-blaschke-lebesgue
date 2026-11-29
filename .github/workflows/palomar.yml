@@ -1,5 +1,5 @@
 name: Full Palomar verification
-run-name: Palomar full verification of 4c94652
+run-name: Palomar full verification of b928038
 
 on:
   push:
@@ -16,9 +16,9 @@ jobs:
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@351a8fde2398f75215fc3e4ada37061d0ef4f151
     with:
       repository: lowrank/3d-blaschke-lebesgue
-      commit: 4c9465219a412a4763bd5bae92d9bdb9d213a24a
+      commit: b92803823559576ecf6d487524c36a91d2e06740
       pipeline_commit: 351a8fde2398f75215fc3e4ada37061d0ef4f151
-      request_id: blvolume0003
+      request_id: blvolume0004
       mode: full
       execution_profile: palomar-standard-v1
       options: >-
