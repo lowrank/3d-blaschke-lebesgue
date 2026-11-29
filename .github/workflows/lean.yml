@@ -20,6 +20,8 @@ jobs:
     env:
       LEAN_NUM_THREADS: "2"
       LAKE_CACHE_DIR: ${{ github.workspace }}/lean/.lake/artifact-cache
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -34,6 +36,9 @@ jobs:
           lint: "false"
           use-mathlib-cache: "true"
           use-github-cache: "true"
+      - name: Build the independent Palomar statement
+        working-directory: lean
+        run: lake build Challenge
       - name: Check every project declaration for nonstandard axioms
         working-directory: lean
         run: lake env lean AxiomAudit.lean

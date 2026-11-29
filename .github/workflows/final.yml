@@ -19,6 +19,14 @@ on:
         description: Successful complete hull-secant run
         required: true
         default: '43924066736'
+      palomar_replay:
+        description: Replay the assembled proof with sandboxed Palomar Comparator
+        type: boolean
+        default: false
+      palomar_runner:
+        description: Linux x64 runner label for the optional Palomar replay
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -27,11 +35,13 @@ permissions:
 jobs:
   final:
     if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
+    runs-on: ${{ inputs.palomar_replay && inputs.palomar_runner || 'ubuntu-latest' }}
+    timeout-minutes: ${{ inputs.palomar_replay && 360 || 90 }}
     env:
       LEAN_NUM_THREADS: '2'
       LAKE_CACHE_DIR: ${{ github.workspace }}/lean/.lake/artifact-cache
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
       GH_TOKEN: ${{ github.token }}
       PROJECTIVE_RUN: ${{ inputs.projective_run }}
       SIGN_RUN: ${{ inputs.sign_run }}
@@ -86,6 +96,9 @@ jobs:
           python3 lean/scripts/generate_hull_assembly.py --check
       - name: Compile the unconditional theorem and audit all axioms
         run: python3 lean/scripts/assemble_final.py
+      - name: Build the Palomar entry points against the checked certificates
+        working-directory: lean
+        run: lake build Challenge Solution
       - name: Preserve the checked final library
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -93,3 +106,16 @@ jobs:
           path: lean/.lake/build
           include-hidden-files: true
           retention-days: 14
+      - name: Set up bubblewrap on the GitHub-hosted runner
+        if: inputs.palomar_replay && runner.environment == 'github-hosted'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Replay the Palomar solution with Lean and NanoDa
+        if: inputs.palomar_replay
+        working-directory: lean
+        env:
+          LAKE_ARTIFACT_CACHE: 'false'
+          LAKE_RESTORE_ARTIFACTS: 'false'
+        run: lake env lake comparator --config comparator.json

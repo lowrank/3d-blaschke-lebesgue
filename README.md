@@ -2,7 +2,7 @@
 
 ## Lean 4.35 formalization
 
-The `lean-4.35-formalization` branch adds a Lean 4.35.0 project in [`lean/`](lean/).
+The Lean 4.35.0 project is in [`lean/`](lean/).
 The full unconditional theorem `BlaschkeLebesgue.constantWidth_volume_gt`
 compiled locally and
 [passed the complete-theorem CI check](https://github.com/lowrank/3d-blaschke-lebesgue/actions/runs/43975908193)
@@ -11,6 +11,10 @@ declarations and permits only `propext`, `Classical.choice`, and `Quot.sound`.
 See the [verification record](lean/README.md) for the exact statement,
 successful certificate runs and reproduction commands. There are no remaining
 proof obligations or certificate assumptions in the final theorem.
+
+The [Palomar challenge](lean/Challenge.lean) states the volume bound independently
+of the proof. The [Palomar verification instructions](lean/README.md#palomar)
+give the Comparator command and the repository-relative submission paths.
 
 ## Main manuscript
 

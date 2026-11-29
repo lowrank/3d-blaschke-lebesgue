@@ -18,8 +18,8 @@ there are no `sorry`, custom axioms, native-evaluation axioms, or unproved
 geometric interfaces in its transitive proof. The
 [complete-theorem CI run](https://github.com/lowrank/3d-blaschke-lebesgue/actions/runs/43975908193)
 passed the same build and audit at commit
-`cdbd1d1a64f6a34ca5487e74a32fa8dac196949c`. The final documentation update
-changes no Lean source, certificate input, toolchain, or workflow.
+`cdbd1d1a64f6a34ca5487e74a32fa8dac196949c`. The revised radial proofs compiled
+on 2026-11-29, and the local axiom audit passed for 99,663 project declarations.
 
 ```lean
 theorem constantWidth_volume_gt (K : ConvexBody Space)
@@ -30,6 +30,101 @@ theorem constantWidth_volume_gt (K : ConvexBody Space)
 
 Here `Space = EuclideanSpace ℝ (Fin 3)`, `bodyVolume` is actual Lebesgue volume,
 and `HasConstantWidth` uses the support function on every unit direction.
+
+## Palomar
+
+The [Palomar submission form](https://submit.palomar-registry.org/) takes the
+following values for this result. The commit field takes the full SHA of the
+public revision containing the Challenge and Solution.
+
+| Form field | Value |
+| --- | --- |
+| Repository | `lowrank/3d-blaschke-lebesgue` |
+| Project directory | `lean` |
+| Comparator configuration | [lean/comparator.json](comparator.json) |
+| Formalization metadata | [lean/formalization.yaml](formalization.yaml) |
+
+The repository licence is [Apache-2.0](../LICENSE).
+
+[Challenge.lean](Challenge.lean) states Theorem 1.1 using Mathlib and gives the
+definitions of Euclidean three-space, support, constant width and volume. Its
+single `sorry` marks the theorem that Comparator asks the solution to prove.
+[Solution.lean](Solution.lean) exports the original proved declaration
+`BlaschkeLebesgue.constantWidth_volume_gt` from [Final.lean](BlaschkeLebesgue/Final.lean).
+
+Run the following commands from `lean/` on a Linux host with working bubblewrap
+user namespaces. On a fresh checkout the solution build computes the complete
+certificate suite. The sharded build and artifact restoration are documented
+under [Certificate generation and artifact reuse](#certificate-generation-and-artifact-reuse).
+
+```sh
+lake exe cache get
+lake build Challenge Solution
+lake env lake comparator --config comparator.json
+```
+
+The configuration selects the single volume theorem and requests replay with
+Lean and NanoDa. The comparison permits `propext`, `Quot.sound` and `Classical.choice`.
+Palomar's own verification also attempts a con-ron replay.
+The [complete-theorem workflow](../.github/workflows/final.yml) also accepts
+`palomar_replay` to run this command after restoring the checked certificates.
+Use the optional `palomar_runner` input to select a larger x64 Linux runner by
+label. A self-hosted runner needs a working bubblewrap installation.
+
+On 2026-11-29 the independently compiled challenge produced the same export as
+the Lake build. In a local VM with 9.5 GiB of RAM and swap disabled, sandboxed
+Comparator matched the revised theorem and its definitions, accepted its axiom
+dependencies and started the independent kernel replays. Lean also replayed
+`BlaschkeLebesgue.Final` against the assembled imports.
+
+On the original proof export, a trace showed all four NanoDa workers reducing
+radial rows 0 through 3 at the point where memory ran out. A separate
+bubblewrap run reached 15.3 GiB of resident plus swapped checker memory.
+The workstation's AppArmor profile denied bubblewrap's user-ID mapping, so
+the sandboxed run used a local Linux VM.
+
+The revised proof checks the original 20,650 candidate integers in blocks of
+at most eight. Each block proves the radial inequalities, its length, and its
+exact rounded sum. The append theorem passes the last candidate of one block
+to the next and adds their sums. The final rational comparisons use
+`norm_num`. [Block composition proof](BlaschkeLebesgue/Certificates/RadialBlocks.lean)
+
+On the same four-worker NanoDa binary with a 2 GiB memory limit and swap
+disabled, the original `RadialArithmetic.Row0.verified` ran out of memory
+while checking a 7.1 MiB export. Splitting the computation limits how many
+intermediate rational expressions a worker needs for a single reduction.
+The revised theorem passed in 5.8 seconds at 161 MiB peak resident memory.
+The combined `RadialArithmetic.all_rows_verified` export passed NanoDa in
+61.4 seconds at 204 MiB peak resident memory. Lean's independent
+`leanchecker --from-export` replayed the same eight rows in 6 minutes
+43 seconds at 333 MiB. Both checkers come from the pinned Lean 4.35.0 toolchain.
+Recording the intermediate results adds 11.8 MiB to the full theorem export.
+
+<details>
+<summary>Reproduce the eight-row memory measurements on Linux</summary>
+
+Run from `lean/`. GNU `time` reports peak resident memory in KiB for each checker.
+
+```sh
+lake build BlaschkeLebesgue.Certificates.RadialRows
+radial_dir=$(mktemp -d)
+checker_bin="$(lean --print-prefix)/bin"
+lake env leanexport BlaschkeLebesgue.Certificates.RadialRows -- \
+  BlaschkeLebesgue.Certificates.RadialArithmetic.all_rows_verified > "$radial_dir/rows.ndjson"
+cat > "$radial_dir/nanoda.json" <<'JSON'
+{"use_stdin":true,"num_threads":4,"nat_extension":true,"string_extension":true,
+ "permitted_axioms":["propext","Quot.sound","Classical.choice"],
+ "unpermitted_axiom_hard_error":false}
+JSON
+/usr/bin/time -v "$checker_bin/nanoda_bin" "$radial_dir/nanoda.json" < "$radial_dir/rows.ndjson"
+/usr/bin/time -v "$checker_bin/leanchecker" --silent --from-export "$radial_dir/rows.ndjson"
+```
+
+</details>
+
+Palomar's default 32 GB runner requires at least 28 GiB of visible host memory.
+Its 64 GB runner requires 60 GiB. The peak for a complete replay of this
+theorem is still unmeasured. [Palomar execution profiles](https://github.com/PalomarRegistry/PalomarSubmission/blob/main/execution-profiles.json)
 
 ## Build and audit
 
@@ -47,9 +142,9 @@ python3 scripts/generate_projective_suite.py --check
 ```
 
 Lean is pinned to **4.35.0**, and mathlib to its matching release
-`56a005855ea17e0b0958f73ec801ae140b0a1679`. Lake's local artifact cache is enabled;
-restored build files use hard links to the shared cache rather than independent
-copies. No machine-specific dependency paths are committed.
+`56a005855ea17e0b0958f73ec801ae140b0a1679`. CI enables Lake's artifact cache
+in its writable checkout. For the same hard-link reuse when building locally,
+export `LAKE_ARTIFACT_CACHE=true` and `LAKE_RESTORE_ARTIFACTS=true` in the build shell.
 
 CI runs the build, audits all declarations in the `BlaschkeLebesgue` namespace,
 checks generated candidate provenance, and checks the existing manuscript report provenance.

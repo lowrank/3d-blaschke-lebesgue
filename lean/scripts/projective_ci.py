@@ -45,6 +45,20 @@ def output_names(value):
             yield from output_names(entry)
 
 
+def artifact_source(cache, module, artifact):
+    cached = cache / "artifacts" / artifact
+    if cached.is_file():
+        return cached
+    # An ordinary Lake build can retain the output and its hash only in the build tree.
+    digest, suffix = artifact.split(".", 1)
+    for folder in (LIB, IR):
+        output = ROOT / folder / f"{module}.{suffix}"
+        stamp = output.with_name(output.name + ".hash")
+        if output.is_file() and stamp.is_file() and stamp.read_text().strip() == digest:
+            return output
+    raise RuntimeError(f"Missing checked output for {module}: {artifact}")
+
+
 def pack(shard, destination):
     cache = cache_dir()
     paths = {}
@@ -61,10 +75,7 @@ def pack(shard, destination):
                 if path.is_file():
                     paths[str(path.relative_to(ROOT))] = path
         for artifact in output_names(info["outputs"]):
-            path = cache / "artifacts" / artifact
-            if not path.is_file():
-                raise RuntimeError(f"Missing compiled output: {path}")
-            paths[str(CACHE_PREFIX/artifact)] = path
+            paths[str(CACHE_PREFIX/artifact)] = artifact_source(cache, name, artifact)
         complete.append(index)
     destination.parent.mkdir(parents=True,exist_ok=True)
     temporary = destination.with_suffix(destination.suffix+".tmp")

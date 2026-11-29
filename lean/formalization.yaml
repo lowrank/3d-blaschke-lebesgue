@@ -1,0 +1,65 @@
+version: "v0.4"
+project:
+  name: "A strict volume bound for bodies of constant width in three dimensions"
+  description: >-
+    How small can the volume of a three-dimensional convex body of width one
+    be if it has that width in every direction? The formalization proves a
+    strict lower bound of 259/625 = 0.4144. For any positive width w, the
+    bound scales to (259/625) w³. The radius of the smallest enclosing ball
+    determines which estimate applies. At smaller radii the proof bounds
+    volume on spherical caps. At larger radii four contact points force
+    volume in every constant-width body that contains them. Lean verifies
+    the finite estimates in both arguments.
+  authors: ["Yimin Zhong"]
+  responsible_maintainers: ["Yimin Zhong"]
+  license: Apache-2.0
+classification:
+  arxiv: [math.MG]
+  msc2020: [52A15, 52A40]
+sources:
+  - title: >-
+      A self-contained volume bound for bodies of constant width.
+      Circumsphere contacts, compulsory completion, and the constant 0.4144
+    type: paper
+    relationship: formalizes
+    location: https://github.com/lowrank/3d-blaschke-lebesgue/blob/8e57642c283f232ae9a782ad86408bfb7182dfb0/volume_bound_04144.tex
+    note: "Theorem 1.1 (thm:main) of the manuscript dated 23 September 2026."
+status:
+  scope: >-
+    The compared theorem proves the manuscript's strict volume inequality for
+    every positive width. The finite certificates are discharged inside Lean.
+    The sharp minimum and the identity of a minimizing body remain open here.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "AI-assisted Lean proof development and Palomar packaging."
+    - method: other
+      tool_setup: >-
+        Python generators and C++ interval computations supply certificate
+        data. Lean checks the radial candidates in blocks, proves their sums
+        compose, and verifies the final rational comparisons with norm_num.
+        The finite estimates imply the geometric bound.
+fidelity:
+  divergences: >-
+    The source includes nonempty interior in its definition of convex body.
+    The Lean theorem states that hypothesis explicitly alongside Mathlib's
+    ConvexBody. The coefficient, strict inequality and range of widths agree.
+review:
+  status: self-assessed
+  notes: >-
+    Complete-theorem CI run 43975908193 built and audited the original proof.
+    On 2026-11-29 the revised proof compiled locally and passed an axiom audit
+    of 99,663 project declarations. NanoDa and leanchecker independently replayed
+    all eight revised radial rows.
+    The repository reports no independent peer review.
+alignment:
+  namespace: BlaschkeLebesgue
+  statements:
+    - source: "Theorem 1.1 (thm:main)"
+      lean: BlaschkeLebesgue.constantWidth_volume_gt
+      module: BlaschkeLebesgue.Final
+      status: proved

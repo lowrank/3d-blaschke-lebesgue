@@ -22,6 +22,8 @@ concurrency:
 env:
   LEAN_NUM_THREADS: '2'
   LAKE_CACHE_DIR: ${{ github.workspace }}/lean/.lake/artifact-cache
+  LAKE_ARTIFACT_CACHE: 'true'
+  LAKE_RESTORE_ARTIFACTS: 'true'
   MATHLIB_NO_CACHE_ON_UPDATE: '1'
 
 jobs:

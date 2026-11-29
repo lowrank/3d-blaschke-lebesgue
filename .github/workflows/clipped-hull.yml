@@ -28,6 +28,8 @@ jobs:
     env:
       LEAN_NUM_THREADS: '2'
       LAKE_CACHE_DIR: ${{ github.workspace }}/lean/.lake/artifact-cache
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
       MATHLIB_NO_CACHE_ON_UPDATE: '1'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09

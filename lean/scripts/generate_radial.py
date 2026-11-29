@@ -4,12 +4,18 @@
 import argparse
 import hashlib
 import json
+import sys
 from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT.parent / "verification/data/radial_candidates.json"
 DESTINATION = ROOT / "BlaschkeLebesgue/Certificates/Generated"
+BLOCK_SIZE = 8
+BLOCKS_PER_GROUP = 16
+
+sys.path.insert(0, str(ROOT.parent / "verification"))
+from cap_certificate import ROUND, angle, gap
 
 
 def rational(value):
@@ -26,11 +32,72 @@ def literal_list(name, values):
     return "\n".join(lines)
 
 
+def rounded_terms(row, values):
+    """Propose the integer ring contributions that Lean checks in each block."""
+    hi, s = Fraction(row["hi"]), Fraction(row["s0"])
+    m = 1 - hi**2
+    a = 2 * (s**2 + 3 * m) / (3 * (s**2 + m)**2)
+    b = 2 * s**3 / (s**2 + m) - a * s**3
+    previous_cosine = Fraction(1)
+    for k, value in enumerate(values, 1):
+        cosine, _ = angle(k, row["N"])
+        x = Fraction(value, row["denominator"])
+        yield (ROUND * (previous_cosine - cosine) * gap(x, m, a, b)) // 1
+        previous_cosine = cosine
+
+
+def side_certificate(row, positive):
+    side, flag, initial = ("positive", "true", "parameters.lo") if positive else (
+        "negative", "false", "0")
+    values = row["w" if positive else "z"]
+    if not values:
+        raise ValueError(f"The {side} radial certificate needs at least one candidate")
+    terms = list(rounded_terms(row, values))
+    blocks = []
+    definitions = []
+    proofs = []
+
+    def previous_at(start):
+        return initial if start == 0 else f"({values[start - 1]} / candidateScale)"
+
+    def join(name, parts, start, count):
+        definitions.append(f"def {name} : List ℕ :=\n  " + " ++\n  ".join(parts))
+        chain = "".join(f"  BlockVerified.append {part}_verified <|\n" for part in parts[:-1])
+        total = sum(terms[start:start + count])
+        proofs.append(f"""private theorem {name}_verified :
+    BlockVerified {flag} parameters {start + 1} {previous_at(start)}
+      {name} {count} ({total}) :=
+{chain}  {parts[-1]}_verified""")
+
+    for start in range(0, len(values), BLOCK_SIZE):
+        name = f"{side}Block{len(blocks):03d}"
+        blocks.append(name)
+        block = values[start:start + BLOCK_SIZE]
+        definitions.append(literal_list(name, block))
+        total = sum(terms[start:start + BLOCK_SIZE])
+        proofs.append(f"""private theorem {name}_verified :
+    BlockVerified {flag} parameters {start + 1} {previous_at(start)}
+      {name} {len(block)} ({total}) := by
+  unfold BlockVerified
+  decide +kernel""")
+
+    # Named groups keep type checking an append proof from expanding the entire row at once.
+    groups = []
+    for first in range(0, len(blocks), BLOCKS_PER_GROUP):
+        name = f"{side}Group{len(groups):02d}"
+        start = first * BLOCK_SIZE
+        count = min(len(values) - start, BLOCKS_PER_GROUP * BLOCK_SIZE)
+        join(name, blocks[first:first + BLOCKS_PER_GROUP], start, count)
+        groups.append(name)
+    join(side, groups, 0, len(values))
+    return "\n\n".join(definitions + proofs)
+
+
 def render(index, row, digest):
     if row["N"] != 4096 or row["denominator"] != 10**12:
         raise ValueError("The Lean checker expects the manuscript's fixed grid and scale")
     # Serialize expensive kernel checks to keep a cold CI build within memory limits.
-    dependency = ("BlaschkeLebesgue.Certificates.RadialArithmetic" if index == 0 else
+    dependency = ("BlaschkeLebesgue.Certificates.RadialBlocks" if index == 0 else
                   f"BlaschkeLebesgue.Certificates.Generated.Row{index - 1}")
     return f"""module
 
@@ -46,6 +113,7 @@ No Python calculation is trusted by the theorem below: Lean checks `checkRow`.
 
 set_option maxRecDepth 20000
 set_option maxHeartbeats 20000000
+set_option Elab.async false
 
 namespace BlaschkeLebesgue.Certificates.RadialArithmetic.Row{index}
 
@@ -55,13 +123,15 @@ def parameters : Parameters where
   tangentPoint := {rational(row['s0'])}
   expectedCoefficient := {rational(row['coefficient'])}
 
-{literal_list('positive', row['w'])}
+{side_certificate(row, True)}
 
-{literal_list('negative', row['z'])}
+{side_certificate(row, False)}
 
 /-- All rational tests and the recomputed lower coefficient for this complete row. -/
 theorem verified : checkRow parameters positive negative = true := by
-  decide +kernel
+  apply checkRow_of_blocks positive_verified negative_verified
+  · norm_num [parameters, parameterM, parameterA, gridSize]
+  · norm_num [parameters, parameterM, parameterA, parameterB, roundingScale, piLower]
 
 end BlaschkeLebesgue.Certificates.RadialArithmetic.Row{index}
 """
